@@ -18,16 +18,20 @@ U meniju **Moj heroj → Špil** vidiš 12 karata svog heroja, njihove cene i ef
 
 ## Kontrole
 
-Prevuci prst bilo gde u borbi, uključujući i komande. Povuci i zadrži za hod, brzo povuci levo ili desno za iskorak. Drugi palac ostaje slobodan za napade. Nagli pokret nagore daje skok, nadole čučanj. Za ↑ Jaki prevuci nagore sa samog dugmeta Jaki ili prvo prevuci po areni pa dodirni Jaki u roku od 0,78 s (1,1 s u treningu). Za Vučji skok zatim dodirni Brzi posle svakog od prva dva pogotka. U duelu se serija otključava na nivou 5. Kod već započete serije prednost ima prikazana komanda.
+Svaka strelica je jedno prevlačenje bilo gde, čak i sa karte. Pusti prst pre naredne komande. Za Vučji skok prevuci nagore pa dodirni Jaki, Brzi, Brzi. U duelu se ova tehnika otključava na nivou 5.
+
+Vuk baca nisku vatrenu kuglu, Gavran visoku ledenu strelu. U duelu i slobodnom treningu prevuci dole pa desno u roku od 0,9 s (1,1 s u treningu). Magija košta 3 EP i ne menja kartu. Nizak projektil se preskače, ispod visokog se čuči.
+
+Kratak dodir na Jaki koristi kartu. Posle 0,22 s držanja počinje punjenje, a na 1,1 s dostiže 100%. Pusti za udarac od 20 do 30 osnovne štete za 4 EP. Možeš da otkažeš punjenje prevlačenjem. Primljen udarac ga prekida.
 
 | Potez | Dodir | Tastatura |
 |---|---|---|
-| Hod i iskorak | Povuci ili brzo prevuci | A/D ili strelice, dvaput za iskorak |
+| Hod i iskorak | Povuci ili brzo prevuci | A/D za hod, ← ili → za iskorak |
 | Skok i čučanj | Gore ili dole | W/S |
 | Brzi | Dodirni žutu kartu | J |
 | Jaki | Dodirni ili drži crveno dugme, pa pusti | K |
 | Blok | Dodirni ili drži štit | Razmak |
-| Bacanje izbliza | Dok si u gardu dodirni Jaki | Razmak + K |
+| Bacanje izbliza | Dodirni Blok pa Jaki | Razmak pa K |
 | Forma, završni napad, oslobađanje | Dugmad ispod trake kada se Iskra napuni | E, R, F |
 | Pauza | Znak ispod sata | Esc |
 
@@ -37,7 +41,7 @@ Brzi prekida jaki, jaki probija blok, blok vraća kontru na brzi. Blok postavlje
 
 Počinješ sa 10 EP. Karte koštaju od 1 do 4 EP. Usmereni brzi troši 2, usmereni jaki 3, punjeni udarac 4. Nastavak košta jedan poen, završni specijal četiri. Duže držanje garda troši energiju. Po sekundi se vraća 2 EP u mirovanju, 1,5 u hodu i 0,5 u napadu.
 
-Sačekaj pogodak, prati osvetljenu komandu i traku vremena. Vuk počinje sa Brzi, Brzi, Jaki, a Gavran sa Brzi, Jaki, Brzi. Posle trećeg pogotka brzo povuci napred da vratiš 1 EP, pa poveži Brzi, Jaki, Brzi, Brzi i Jaki. Ako nemaš dovoljno energije, prekini ili sačekaj obnovu. Uspešan blok brzog udarca ili proboj garda nude drugačije nastavke.
+Tokom zamaha možeš uneti sledeće dve komande. Niz se nastavlja i ako promašiš. Samo pogodak donosi štetu i omogućava nastavke poput loma leda. Vuk počinje sa Brzi, Brzi, Jaki, a Gavran sa Brzi, Jaki, Brzi. Posle trećeg poteza brzo povuci napred da vratiš 1 EP, pa poveži Brzi, Jaki, Brzi, Brzi i Jaki. Ako nemaš dovoljno energije, prekini ili sačekaj obnovu. Blok ili Jaki otvaraju druge nizove i bez kontakta.
 
 Trening ima deset vođenih vežbi po heroju, dugu seriju i slobodnu vežbu sa punom Iskrom. Sve tehnike su dostupne bez trošenja energije i bez XP nagrada.
 
@@ -55,6 +59,8 @@ Iskra se puni razmenom pogodaka i pariranjem. Polovinu merača možeš potrošit
 
 - `dist/game/rules.js` vodi duel u koracima od 1/120 s, a `dist/game/progress.js` računa nivoe i nagrade.
 - `dist/game/gestures.js` upravlja dodirima. `armor.js` i `arena.js` pokreću 3D modele i scenu.
-- Licenca i izvor deset animacija su u `dist/ANIMATIONS.txt`. Podaci su već uključeni. Za obnovu koristi `node scripts/retarget.mjs putanja/do/GLB` nad raspakovanim CC0 izdanjem v1.0.
+- Izvori 25 animacija su u `dist/ANIMATIONS.txt`. Za obnovu pokreni `node scripts/retarget.mjs putanja/do/GLB putanja/do/clips`. Prvi folder je izdanje v1.0, drugi sadrži pojedinačne GLB datoteke iz KinemIQ kataloga navedene u `extra`.
 - Posle `npm ci` pokreni `node scripts/verify.mjs`, `node scripts/career.mjs`, `node scripts/cards.mjs`, `node scripts/combat.mjs` i `node scripts/balance.mjs`. Poslednja provera upoređuje tri programirane strategije kroz po 120 duela na srednjoj težini. Strategija sa preciznim tajmingom vidi stanje borbe. Ovi rezultati ne procenjuju uspeh ljudskih igrača.
 - Posle svake izmene obnovi lokalno izdanje komandom `node scripts/portable.mjs`.
+
+Komande i punjenje proverava `node scripts/inputs.mjs`.

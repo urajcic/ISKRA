@@ -294,7 +294,9 @@ header{align-items:center}
 .hot .spark{box-shadow:0 0 9px var(--hue);border-color:white}
 #actions button:after{content:attr(data-ep);position:absolute;right:10%;top:15%;background:#122041;color:#99f5ff;border:1px solid #9eeaff;border-radius:50%;width:1.29em;line-height:1.29em;font-size:.86em;font-weight:800}
 #actions button.dry{filter:saturate(.3) brightness(.73)}
-#actions #heavy.charging{background:#ff8000;box-shadow:0 0 26px #ffaf00;transform:scale(1.08)}
+#actions #heavy.charging{background:linear-gradient(to top,#ff9722 var(--charged),#932433 var(--charged));box-shadow:0 0 26px #ffaf00;transform:scale(1.06);color:white;text-shadow:0 1px 3px #481510}
+#actions #heavy.charging:before{content:attr(data-charge);position:absolute;bottom:calc(100% + .32em);z-index:2;background:#ffd863;color:#170e24;text-shadow:none;font:800 1.15em/1.15 var(--thick);width:110%;padding:.2em 0}
+#actions #heavy.charging em{display:none}
 #powers{position:absolute;top:20%;left:var(--left);display:flex;gap:6px}
 #powers button,#freeplay{padding:10px 16px;font:800 clamp(16px,2.7vh,24px) var(--thick);color:var(--ink);background:var(--gold);clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}
 #powers #ultimate{background:#ef5125;color:white}
@@ -480,3 +482,13 @@ header{align-items:center}
 #match.cinematic :is(#hud,#pauseBtn){opacity:.29}
 #actions button em{pointer-events:none}
 #match.cinematic #pauseBtn{left:auto;right:var(--right);transform:none;opacity:.48}
+
+#pad{position:relative}
+#magic{position:absolute;bottom:90%;left:6%;display:flex;align-items:center;gap:.42em;padding:.32em .75em .32em .4em;color:white;background:linear-gradient(110deg,#080c22f2,#080c2294);border-left:3px solid var(--element);pointer-events:none;text-transform:uppercase;font:700 clamp(13px,calc(.21 * var(--size)),21px)/1.08 var(--thick);white-space:nowrap}
+#magic svg{width:1.6em;height:1.6em;color:var(--element);fill:currentColor}
+#magic b{display:block;color:#9bebff;font-family:system-ui;font-size:.86em;line-height:1.35}
+#magic.armed b,#magic.casting b{color:#7affbf}
+#magic.armed{background:#073735ed}
+#magic.empty{opacity:.65}
+.keycap:is(.up,.down,.in,.out){font-family:system-ui;font-weight:900;line-height:1;color:white}
+@media(max-aspect-ratio:1/1){#magic{bottom:88%}}

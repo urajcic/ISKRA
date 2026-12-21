@@ -55,8 +55,8 @@ for(let id=0;id<=1;id++){
   step(2.55);assert.equal(d.f[1].hp,g.h.hp)
  }
  const d=trial(id,1)
- d.queue(0,'quick');simulate(d,.1);d.queue(0,'quick');simulate(d,.3)
- assert.equal(d.f[0].link,null,'early tap must cancel follow-up')
+ d.queue(0,'quick');simulate(d,.1);d.queue(0,id?'heavy':'quick');simulate(d,.65)
+ assert.equal(d.f[0].hits,2,'early correct input continues the chain')
  simulate(d,.68);d.queue(0,'quick');simulate(d,.41)
  assert.ok(d.f[0].link);simulate(d,1.1);assert.equal(d.f[0].link,null)
  simulate(d,90);assert.equal(d.winner,0)

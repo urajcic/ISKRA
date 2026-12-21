@@ -1,4 +1,10 @@
-# ISKRA · V5 i V6
+# ISKRA · 6.1
+
+Komande sad rade jednim prstom. Dva prevlačenja ↓ pa → daju magiju od nivoa 1, a držanje Jaki puni napad. Kombo može da počne izvan dometa. Pogoci, šteta i efekti prate stvarni kontakt. Animacije zavise od stanja borca. Dodato je 15 klipova, uključujući različite zamahe za vatru i led.
+
+Provereno u pregledaču na 844 × 390. Led je pogodio sa distance, sačuvao kartu i smanjio zdravlje sa 330 na 316. Prevlačenje nagore sa karte Jaki pokrenulo je samo skok. Za proveru na fizičkom telefonu ostaju odziv dodira i brzina prikaza.
+
+## V5 i V6
 
 Polazna verzija je V4 (472ee01). V5 proširuje špilove, reakcije, ponašanje CPU-a, nastavke i trening. V6 zadržava originalne modele i dodaje detalje oklopa, šest CC0 animacija, promene garda i prenosa težine, tragove, scensku kameru i specijale. Podaci o napretku ostaju u pregledaču.
 

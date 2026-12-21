@@ -274,6 +274,16 @@ export class Arena{
   }
   for(const f of this.d.f){
    const a=f.attack,dir=f.dir,[x,y]=this.point(f.x,1.49,.08)
+   if(f.charge){
+    const hand=this.models[f.id].limbs[1].hand.getWorldPosition(vector)
+    const [cx,cy]=this.point(hand.x,hand.y,hand.z)
+    g.save();g.translate(cx,cy)
+    const radius=u*(.12+.26*f.charge)
+    glow(g,0,0,radius*1.9,f.h.color)
+    g.lineWidth=2;g.strokeStyle=f.charge===1?'white':f.h.light
+    g.beginPath();g.arc(0,0,radius,-PI/2,PI*(2*f.charge-.5));g.stroke()
+    g.restore()
+   }
    if(f.decoy>0||f.slow>0||f.form>0){
     g.save();g.translate(x,y)
     const c=f.form?f.h.light:'#71e7ff'
@@ -318,7 +328,8 @@ export class Arena{
    if(style==='shard'&&!a.resolved){
     const q=clamp(a.t/a.wind),superMove=a.variant==='special'
     const shotY=a.move.height==='high'?1.78:.64
-    const [sx,sy]=this.point(a.shot??f.x+dir*(.55+.58*q**3),mix(superMove&&f.id?2.09:1.36,shotY,q**5),.42)
+    const hand=!superMove&&a.shot==null?this.models[f.id].limbs[f.id?0:1].hand.getWorldPosition(vector):null
+    const [sx,sy]=hand?this.point(hand.x,hand.y,hand.z):this.point(a.shot??f.x+dir*(.55+.58*q**3),mix(superMove&&f.id?2.09:1.36,shotY,q**5),.42)
     g.save();g.translate(sx,sy);g.scale(dir,1)
     if(superMove||a.variant==='ultimate'){
      g.scale(1.91,1.91);g.globalCompositeOperation='lighter'

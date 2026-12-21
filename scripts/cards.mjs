@@ -18,13 +18,13 @@ for(const id of [0,1]){
  const h=duel();h.queue(0,'block');step(h,1.04);assert.ok(h.f[0].blocking)
  step(h,.15);assert.ok(!h.f[0].blocking);assert.equal(h.card(0,'block')[0],'Kontra')
  const w=duel();w.setPractice(4)
- const s=new Swipes({press(){},tap(){assert.fail('duplicate')},flick:(sign,key)=>{assert.ok(w.vertical(0,sign));w.queue(0,key)}})
+ const s=new Swipes({press(){},tap(){assert.fail('duplicate')},vertical:sign=>assert.ok(w.vertical(0,sign))})
  s.down(1,144,330,0,'heavy');s.move(1,146,291,120);s.up(1,146,267,190)
- step(w,.52);assert.equal(w.f[0].link.route,4)
+ step(w,.13);assert.ok(w.f[0].jump);assert.ok(!w.f[0].attack);w.queue(0,"heavy");step(w,.52);assert.equal(w.f[0].link.route,4)
  for(let j=0;j<2;j++){w.queue(0,'quick');step(w,.5)}
  assert.equal(w.f[0].used[4],1)
  const q=duel();q.queue(0,'quick');step(q,.7)
  assert.equal(q.f[0].damage,0);assert.equal(q.card(0,'quick')[0],'Direkt')
  const bad=duel();bad.f[0].ep=0;bad.queue(0,'heavy');step(bad,.1);assert.equal(bad.f[0].deck.heavy,0)
 }
-console.log('Both heroes: spacing, projectile travel, charge, special, block, card rotation, insufficient EP and one-swipe jump combo passed.')
+console.log('Both heroes: spacing, projectile travel, charge, special, block, card rotation, insufficient EP and swipe then tap jump combo passed.')
