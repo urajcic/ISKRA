@@ -1,4 +1,8 @@
-# ISKRA · 6.1
+# ISKRA · 6.2
+
+Tastatura podržava WASD i 1, 2, 3, 0 u oba reda brojeva, uz stare prečice. Kratak pritisak na A ili D daje iskorak, držanje pokreće hod. U pregledaču su provereni izbor heroja, S pa D za magiju, brzi udarac, držanje dvojke, blok i specijal.
+
+## 6.1
 
 Komande sad rade jednim prstom. Dva prevlačenja ↓ pa → daju magiju od nivoa 1, a držanje Jaki puni napad. Kombo može da počne izvan dometa. Pogoci, šteta i efekti prate stvarni kontakt. Animacije zavise od stanja borca. Dodato je 15 klipova, uključujući različite zamahe za vatru i led.
 

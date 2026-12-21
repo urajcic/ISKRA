@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {Duel,arts} from '../dist/game/rules.js'
-import {Swipes,strength} from '../dist/game/gestures.js'
+import {Swipes,strength,FightKeys} from '../dist/game/gestures.js'
 import {profile} from '../dist/game/progress.js'
 const step=(d,t)=>{for(let i=0;i<Math.round(t*120);i++)d.tick(1/120)}
 function setup(id,advanced=false){
@@ -77,3 +77,42 @@ for(const id of [0,1]){
  assert.equal(grab.f.attack.variant,'throw')
 }
 console.log('56 directional swipes, 20 ranged chains, 8 deck-independent spells, EP, timeout, single-finger throws, partial/full charge and cancellation passed.')
+
+function keyboardTrial(id=0){
+ const {d,f}=setup(id)
+ const keys=new FightKeys({
+  revision:()=>f.revision,spellReady:()=>f.modifier==='down'&&f.modTime>0,
+  vertical:sign=>d.vertical(0,sign),dash:sign=>d.dash(0,sign),
+  walk:v=>d.cmd[0].walk=v,guard:on=>d.cmd[0].guard=on,
+  charge:value=>f.charge=value,press(){},queue:(key,amount)=>d.queue(0,key,amount),
+  power:key=>d.power(0,key)
+ })
+ const tap=code=>{keys.down(code,0);keys.up(code,80)}
+ return {d,f,keys,tap}
+}
+for(const id of [0,1]){
+ for(const [q,h,b,p] of [['Digit1','Digit2','Digit3','Digit0'],['Numpad1','Numpad2','Numpad3','Numpad0'],['KeyJ','KeyK','Space','KeyQ']]){
+  const fast=keyboardTrial(id);fast.tap(q);assert.equal(fast.f.input.key,'quick')
+  const hit=keyboardTrial(id);hit.tap(h);assert.equal(hit.f.input.key,'heavy');assert.ok(!hit.f.input.variant)
+  const hold=keyboardTrial(id)
+  hold.keys.down(h,0);hold.keys.check(660);assert.equal(hold.f.charge,.5)
+  hold.keys.down(h,720,true);hold.keys.up(h,1100);assert.equal(hold.f.input.charge,1);assert.equal(hold.f.charge,0)
+  const guard=keyboardTrial(id);guard.tap(b);step(guard.d,.04);assert.ok(guard.f.blocking)
+  guard.tap(h);assert.equal(guard.f.input.variant,'throw')
+  const superMove=keyboardTrial(id);superMove.f.spark=100;superMove.tap(p);assert.equal(superMove.f.attack.variant,'special')
+ }
+ const magic=keyboardTrial(id);magic.tap('KeyS');magic.tap('KeyD')
+ assert.equal(magic.f.input.variant,'spell');assert.equal(magic.d.cmd[0].walk,0)
+ const jump=keyboardTrial(id);jump.tap('KeyW');jump.tap('Digit2');assert.equal(jump.f.input.variant,'upH')
+ for(const [code,sign] of [['KeyA',-1],['KeyD',1]]){
+  const move=keyboardTrial(id);move.keys.down(code,0);move.keys.check(200)
+  assert.equal(move.d.cmd[0].walk,sign);move.keys.up(code,420)
+  assert.equal(move.d.cmd[0].walk,0);assert.equal(move.f.dashTime,0)
+  move.tap(code);assert.equal(Math.sign(move.f.dash),sign)
+ }
+ const alias=keyboardTrial(id)
+ alias.keys.down('Digit3',1);alias.keys.down('Space',5);alias.keys.up('Digit3',12)
+ assert.ok(alias.d.cmd[0].guard);alias.keys.up('Space',25);assert.ok(!alias.d.cmd[0].guard)
+ alias.keys.down('Digit2',50);alias.keys.clear();alias.keys.up('Digit2',1300);assert.ok(!alias.f.input)
+}
+console.log('WASD, tap/hold, S then D, 1230, numpad, legacy keys, repeat and reset passed.')

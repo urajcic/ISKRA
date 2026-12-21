@@ -492,3 +492,11 @@ header{align-items:center}
 #magic.empty{opacity:.65}
 .keycap:is(.up,.down,.in,.out){font-family:system-ui;font-weight:900;line-height:1;color:white}
 @media(max-aspect-ratio:1/1){#magic{bottom:88%}}
+
+.keyboard #actions button:not(.charging):before,.keyboard #powers #special:before{
+ content:attr(data-shortcut);display:grid;place-items:center;background:#0b1127;
+ color:white;border:1px solid #ffffffad;border-radius:4px;
+ min-width:1.22em;height:1.24em;font:700 clamp(12px,1.8vh,18px)/1 system-ui
+}
+.keyboard #actions button:not(.charging):before{position:absolute;left:4%;top:4%}
+@media(pointer:fine){.keyboard #actions #block{order:1}}

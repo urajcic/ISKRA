@@ -67,3 +67,67 @@ export class Swipes{
   this.pointers.clear();this.owner=null;this.io.walk(0)
  }
 }
+
+// Track physical keys separately, so overlapping aliases release the action only once.
+const bindings={
+ KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',
+ ArrowUp:'up',ArrowDown:'down',ArrowLeft:'back',ArrowRight:'forward',
+ Digit1:'quick',Numpad1:'quick',KeyJ:'quick',
+ Digit2:'heavy',Numpad2:'heavy',KeyK:'heavy',
+ Digit3:'block',Numpad3:'block',Space:'block',
+ Digit0:'special',Numpad0:'special',KeyQ:'special',
+ KeyE:'form',KeyR:'ultimate',KeyF:'burst'
+}
+export class FightKeys{
+ constructor(io){this.io=io;this.pressed=new Set();this.held=new Map();this.axis=0}
+ down(code,at,repeat=false){
+  const action=bindings[code]
+  if(!action)return false
+  if(repeat||this.pressed.has(code))return true
+  this.pressed.add(code)
+  if(this.held.has(action))return true
+  const io=this.io,p={at,revision:io.revision()}
+  this.held.set(action,p)
+  if(action==='up'||action==='down')io.vertical(action==='up'?-1:1)
+  else if(action==='back'||action==='forward')io.dash(action==='back'?-1:1)
+  else if(action==='right'||action==='left'){
+   // Resolve the spell immediately, even if D is held through the cast.
+   if(action==='right'&&io.spellReady())p.consumed=io.dash(1)==='spell'
+  }else if(['quick','heavy','block'].includes(action)){
+   io.press(action,true)
+   if(action==='block')io.guard(true)
+   if(action!=='heavy')io.queue(action)
+  }else io.power(action)
+  return true
+ }
+ check(at){
+  const heavy=this.held.get('heavy')
+  if(heavy&&heavy.revision===this.io.revision())this.io.charge(strength(at-heavy.at))
+  const walking=key=>{
+   const p=this.held.get(key)
+   return !!p&&!p.consumed&&at-p.at>=155
+  }
+  const axis=Number(walking('right'))-Number(walking('left'))
+  if(axis!==this.axis){this.axis=axis;this.io.walk(axis)}
+ }
+ up(code,at){
+  if(!this.pressed.delete(code))return false
+  const action=bindings[code],io=this.io,p=this.held.get(action)
+  for(const other of this.pressed)if(bindings[other]===action)return true
+  this.held.delete(action)
+  if(action==='heavy'){
+   if(p.revision===io.revision())io.queue('heavy',strength(at-p.at))
+   io.charge(0)
+  }
+  if(action==='block')io.guard(false)
+  if(['quick','heavy','block'].includes(action))io.press(action,false)
+  if(action==='left'||action==='right'){
+   if(!p.consumed&&at-p.at<155&&p.revision===io.revision())io.dash(action==='right'?1:-1)
+   this.check(at)
+  }
+  return true
+ }
+ clear(){
+  this.pressed.clear();this.held.clear();this.axis=0
+ }
+}

@@ -26,14 +26,18 @@ Kratak dodir na Jaki koristi kartu. Posle 0,22 s držanja počinje punjenje, a n
 
 | Potez | Dodir | Tastatura |
 |---|---|---|
-| Hod i iskorak | Povuci ili brzo prevuci | A/D za hod, ← ili → za iskorak |
+| Hod i iskorak | Povuci ili brzo prevuci | Drži A/D za hod, pritisni kratko za iskorak ili koristi ← i → |
 | Skok i čučanj | Gore ili dole | W/S |
-| Brzi | Dodirni žutu kartu | J |
-| Jaki | Dodirni ili drži crveno dugme, pa pusti | K |
-| Blok | Dodirni ili drži štit | Razmak |
-| Bacanje izbliza | Dodirni Blok pa Jaki | Razmak pa K |
+| Brzi | Dodirni žutu kartu | 1 ili J |
+| Jaki | Dodirni ili drži crveno dugme, pa pusti | 2 ili K, drži za punjenje |
+| Blok | Dodirni ili drži štit | 3 ili Razmak |
+| Bacanje izbliza | Dodirni Blok pa Jaki | 3 pa 2 ili Razmak pa K |
+| Magija | ↓ pa → | S pa D |
+| Specijal | Specijal na 100% | 0 ili Q |
 | Forma, završni napad, oslobađanje | Dugmad ispod trake kada se Iskra napuni | E, R, F |
 | Pauza | Znak ispod sata | Esc |
+
+Brojevi rade i na numeričkom delu tastature. Za Vučji skok pritisni W, 2, 1, 1 redom.
 
 Brzi prekida jaki, jaki probija blok, blok vraća kontru na brzi. Blok postavljen neposredno pre udarca daje jaču kontru. Na početku zamaha iskorakom možeš da zavaraš rivala. Kad padaš, zadrži blok za gard pri ustajanju.
 
