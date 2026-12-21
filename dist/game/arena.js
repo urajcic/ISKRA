@@ -115,7 +115,9 @@ export class Arena{
   const mid=(p.x+b.x)/2
   this.mid=mix(this.mid,mid,Math.min(1,dt*8));this.mid=clamp(this.mid,mid-.38,mid+.38)
   const liftExtra=Math.max(p.jump,b.jump,p.air,b.air)*.84
-  const target=Math.max((tall?5.25:4.5)+liftExtra,(dist+(tall?2.35:3.25))*h/w)*(1-.08*Math.min(1,finish)-.047*this.cine)
+  const caster=d.f.find(f=>f.attack?.variant==='special'&&!f.attack.resolved)
+  if(caster)this.cine=Math.max(this.cine,.85*clamp(caster.attack.t*2))
+  const target=Math.max((tall?5.7:5.45)+liftExtra,(dist+(tall?2.35:3.25))*h/w)*(1-.08*Math.min(1,finish)-(tall?.045:.13)*this.cine)
   this.H=this.H?Math.max(mix(this.H,target,Math.min(1,dt*8)),target*.94):target
   const visible=this.H,z=visible/2/Math.tan(PI*37/360),lift=visible*(tall?.136:.225),cy=lift+visible*.17
   this.u=h/visible
@@ -250,16 +252,36 @@ export class Arena{
    if(!a)continue
    const style=a.move.style
    if(style==='shard'&&!a.resolved){
-    const q=clamp((a.t/a.wind-.32)/.68),target=this.d.f[dir===1?1:0]
-    const [sx,sy]=this.point(mix(f.x+.71*dir,target.x-.24*dir,q),1.39,.42)
+    const q=clamp(a.t/a.wind),superMove=a.variant==='special'
+    const [sx,sy]=this.point(a.shot??f.x+dir*(.55+.58*q**3),1.39,.42)
     g.save();g.translate(sx,sy);g.scale(dir,1)
-    if(a.variant==='ultimate'){g.scale(1.65,2.1);g.globalCompositeOperation='lighter'}
+    if(superMove||a.variant==='ultimate'){
+     g.scale(1.91,1.91);g.globalCompositeOperation='lighter'
+     g.save();g.rotate(t*3)
+     for(let j=0;j<12;j++){
+      g.rotate(PI/6)
+      const rad=u*(a.shot==null?1.02-.51*q:.5)
+      streak(g,rad,0,rad*.68,u*.13,u*.034,f.h.light)
+      g.beginPath();g.arc(0,0,rad*.83,.02,.42);g.lineWidth=.019*u;g.strokeStyle=f.h.color;g.stroke()
+     }
+     g.restore()
+    }
+    if(a.shot==null)g.scale(.19+.81*q,.19+.81*q)
+    else for(let k=0;k<14;k++){
+     const y0=sin(k*23+t*14)*u*.19
+     streak(g,0,y0,-u*(.77+(k%5)*.28),y0*1.52,u*.063,k%2?f.h.color:f.h.light)
+    }
+    if(f.id){
+     for(let j=-1;j<=1;j++)streak(g,-u*.17,j*u*.18,u*(j?.41:.67),j*u*.18,u*.111,'#ceffff')
+    }else{
+     g.fillStyle='#ff861b';g.beginPath();g.arc(0,0,.26*u,0,PI*2);g.fill()
+    }
     glow(g,0,0,.59*u,f.h.color)
     for(let j=-1;j<=1;j++){
      streak(g,0,j*u*.104,-u*(.9+.48*q),j*.08*u,.085*u,f.h.color+'ac')
      streak(g,0,j*u*.104,.416*u,0,.087*u,f.h.light)
     }
-    g.restore()
+    glow(g,0,0,.25*u,'#ffffff');g.restore()
    }
    if(style==='upper'||style==='ram'){
     const q=clamp(a.t/a.wind)
@@ -285,6 +307,7 @@ export class Arena{
      g.fillText(heavy?'JAKI':'BRZI',0,-sz*.036);g.restore()
     }
    }
+   if(style==='shard')continue
    const hitTime=a.wind
    const phase=(a.t-hitTime+.097)/.30
    if(phase<=0||phase>1)continue

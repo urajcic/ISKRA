@@ -29,6 +29,8 @@ export function play(k,arg){
   case 'ui':ping(620,825,.105,.24,'triangle');break
   case 'choose':hiss(350,2300,.2,.58);ping(arg?660:392,arg?1370:880,.28,.34,'triangle');break
   case 'fight':ping(180,45,.52,.9);hiss(2100,300,.34,.91);ping(330,330,.7,.16,'square');ping(495,495,.71,.14,'triangle');break
+  case 'charge':ping(76,580,.9,.49,'triangle');hiss(260,2600,.74,.65);break
+  case 'release':ping(325,53,.38,.68);hiss(3300,300,.41,.65);break
   case 'special':ping(140,890,.46,.35,'sawtooth');hiss(330,5000,.49,.82);ping(75,27,.66,1.1);break
   case 'attack':hiss(550,3200,arg==='heavy'?.39:.22,.59);break
   case 'hit':ping(207,39,.26,1.3);ping(93,33,.34,1.06,'triangle');hiss(3300,104,.22,1.67);break

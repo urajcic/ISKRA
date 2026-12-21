@@ -37,7 +37,7 @@ function chain(d,i,time=.45){
   const m=arts[f.id][i].seq[j]
   assert.equal(f.link?.next,m,[f.id,i,j,f.notice,d.distance].join('/'))
   if(m==='in'||m==='out')d.dash(0,m==='in'?1:-1);else d.queue(0,m)
-  step(d,j===1?time:.48)
+  step(d,j===1?time:i===1&&f.id?.7:.48)
  }
  assert.equal(f.specials,1,'art '+i+' for '+f.id)
 }
@@ -67,7 +67,7 @@ for(let id=0;id<2;id++){
  assert.equal(x.f[0].specials,1);assert.ok(x.f[0].damage>=59)
  const z=trial(id);z.f[0].spark=100;assert.ok(!z.power(0,'form'));assert.ok(!z.power(0,'ultimate'))
  z.f[0].stun=.54;assert.ok(z.power(0,'burst'));assert.equal(z.f[0].stun,0)
- const h=trial(id);h.cmd[0].guard=true;step(h,6.3);assert.ok(!h.f[0].blocking)
+ const h=trial(id);h.cmd[0].guard=true;step(h,6.3);assert.ok(h.f[0].blocking);step(h,2.1);assert.ok(!h.f[0].blocking)
  h.cmd[0].guard=false;step(h,6);assert.equal(h.f[0].ep,10)
  h.f[0].ep=0;h.queue(0,'heavy');step(h,.14);assert.equal(h.f[0].attack,null)
  const low=trial(id);low.vertical(0,1);low.queue(0,'quick');step(low,.42);assert.notEqual(low.f[0].link?.route,5)

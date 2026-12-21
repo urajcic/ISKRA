@@ -6,15 +6,21 @@ Igra za jednog igrača u Three.js, sa dva originalna borca na krovu Novog Beogra
 
 `dist` je statički sajt. Pokreni `python3 -m http.server 8080 --directory dist` ili otvori `dist/Iskra.html` za igranje bez mreže. Na početnom ekranu izaberi borca. Uputstvo i pet težina nalaze se pod znakom pitanja. Prenosivu verziju možeš preuzeti i iz tog menija.
 
+## V4 · Karte i specijal
+
+U duelu i slobodnom treningu menja se samo upotrebljena karta. Brzi rotira šut, direkt i metlu. Jaki rotira plamen ili ledeno koplje, bacanje, kroše i okret. Blok rotira gard od 1,12 s, kontru sa 4 dodatna poena štete i štit od 1,55 s. Drži za dužu odbranu. Posle 1,12 s držanja trošiš 1,3 EP u sekundi. Usmereni napad i označeni nastavak serije imaju prednost nad kartom.
+
+Od prvog nivoa dodirni Specijal ili pritisni Q kad se napuni Iskra i borac je spreman. Vuk koristi Solarni prasak, Gavran Ledenu kometu. U slobodnom treningu punjenje je automatsko. Na početnoj udaljenosti koristi projektil ili priđi pre udarca.
+
 ## Kontrole
 
-Prevuci prst bilo gde u borbi, uključujući i komande. Povuci i zadrži za hod, brzo povuci levo ili desno za iskorak. Drugi palac ostaje slobodan za napade. Nagli pokret nagore daje skok, nadole čučanj. U prvih pola sekunde posle promene smera možeš da zadaš udarac iz tog položaja. Kod već započete serije prednost ima prikazana komanda.
+Prevuci prst bilo gde u borbi, uključujući i komande. Povuci i zadrži za hod, brzo povuci levo ili desno za iskorak. Drugi palac ostaje slobodan za napade. Nagli pokret nagore daje skok, nadole čučanj. Za ↑ Jaki prevuci nagore sa samog dugmeta Jaki ili prvo prevuci po areni pa dodirni Jaki u roku od 0,78 s (1,1 s u treningu). Za Vučji skok zatim dodirni Brzi posle svakog od prva dva pogotka. U duelu se serija otključava na nivou 5. Kod već započete serije prednost ima prikazana komanda.
 
 | Potez | Dodir | Tastatura |
 |---|---|---|
 | Hod i iskorak | Povuci ili brzo prevuci | A/D ili strelice, dvaput za iskorak |
 | Skok i čučanj | Gore ili dole | W/S |
-| Brzi | Dodirni žutu pesnicu | J |
+| Brzi | Dodirni žutu kartu | J |
 | Jaki | Dodirni ili drži crveno dugme, pa pusti | K |
 | Blok | Dodirni ili drži štit | Razmak |
 | Bacanje izbliza | Dok si u gardu dodirni Jaki | Razmak + K |
@@ -46,5 +52,5 @@ Iskra se puni razmenom pogodaka i pariranjem. Pun merač možeš potrošiti na o
 - `dist/game/rules.js` vodi duel u koracima od 1/120 s, a `dist/game/progress.js` računa nivoe i nagrade.
 - `dist/game/gestures.js` upravlja dodirima. `armor.js` i `arena.js` pokreću 3D modele i scenu.
 - Licenca i izvor četiri animacije su u `dist/ANIMATIONS.txt`. Podaci su već uključeni. Za obnovu koristi `node scripts/retarget.mjs putanja/do/GLB` nad raspakovanim CC0 izdanjem v1.0.
-- Posle `npm ci` pokreni `node scripts/verify.mjs`, `node scripts/career.mjs` i `node scripts/balance.mjs`. Poslednja provera upoređuje tri programirane strategije kroz po 120 duela na srednjoj težini. Strategija sa preciznim tajmingom vidi stanje borbe. Ovi rezultati ne procenjuju uspeh ljudskih igrača.
+- Posle `npm ci` pokreni `node scripts/verify.mjs`, `node scripts/career.mjs`, `node scripts/cards.mjs` i `node scripts/balance.mjs`. Poslednja provera upoređuje tri programirane strategije kroz po 120 duela na srednjoj težini. Strategija sa preciznim tajmingom vidi stanje borbe. Ovi rezultati ne procenjuju uspeh ljudskih igrača.
 - Posle svake izmene obnovi lokalno izdanje komandom `node scripts/portable.mjs`.

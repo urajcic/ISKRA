@@ -47,7 +47,7 @@ for(let id=0;id<=1;id++){
    assert.equal(f.link?.next,k)
    if(['in','out'].includes(k))d.dash(0,k==='in'?1:-1)
    else d.queue(0,k)
-   step(j===1?.48:.4)
+   step(j===1?.48:route===1&&id?.7:.4)
   }
   assert.equal(f.specials,1)
   if(!route)assert.ok(id?g.ice>0:g.air>0)

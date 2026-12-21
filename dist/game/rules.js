@@ -4,10 +4,10 @@ export const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v))
 export const beats={quick:'heavy',heavy:'block',block:'quick'}
 export const heroes=[
  {name:'VUK',hp:330,speed:2.65,color:'#ff6728',light:'#ffee72',special:'Ognjeni očnjaci',
- quick:{wind:.205,back:.29,reach:1.87,step:.83,power:9,push:.23},
+ quick:{wind:.205,back:.29,reach:2.08,step:1.02,power:9,push:.23},
  heavy:{wind:.57,back:.52,reach:2.06,step:1.55,power:21,push:1.05}},
  {name:'GAVRAN',hp:288,speed:3.38,color:'#38baff',light:'#96feff',special:'Polarna oluja',
- quick:{wind:.17,back:.237,reach:1.94,step:.93,power:7,push:.18},
+ quick:{wind:.17,back:.237,reach:2.08,step:1.04,power:7,push:.18},
  heavy:{wind:.475,back:.45,reach:2.18,step:1.58,power:17,push:.87}}
 ]
 // After a confirmed opening the next step has a short, visible window.
@@ -32,7 +32,7 @@ for(let id=0;id<2;id++)branches[id].forEach(([name,text,style,power,effect],i)=>
  const shot=style==='shard'
  arts[id].push({name,text,seq:[starts[i],...ends[i]],style,power,effect,wind:shot?.34:.263,reach:shot?7.1:2.26,step:shot?0:1.27,push:effect==='down'?1.49:.48,back:.4})
 })
-const openers={inQ:['cross',11,.195,1.02],outQ:['cut',10,.23,1.81],upQ:['upper',11,.205,.91],downQ:['sweep',9,.21,.91],inH:['ram',22,.42,1.36],outH:['spin',25,.49,1.86],upH:['kick',23,.34,1.31],downH:['upper',22,.438,1.41],charge:['elbow',30,.41,1.47],throw:['throw',19,.38,.46]}
+const openers={inQ:['cross',11,.195,1.02],outQ:['cut',10,.23,2.16],upQ:['upper',11,.205,.91],downQ:['sweep',9,.21,.91],inH:['ram',22,.42,1.36],outH:['spin',25,.49,1.86],upH:['kick',23,.34,1.31],downH:['upper',22,.438,1.41],charge:['elbow',30,.41,1.47],throw:['throw',19,.38,1.04]}
 export const tailKeys=['in','quick','heavy','quick','quick','heavy']
 export function pathway(id,route,extended=false){
  const seq=arts[id][route].seq
@@ -46,7 +46,7 @@ const followThrough=[
 function fighter(id,dir,p=profile()){
  const base=heroes[id],h={...base,hp:Math.round(base.hp*(1+.015*p.stat[0])),speed:base.speed*(1+.02*p.stat[4])}
  return {id,h,dir,p,lv:levelOf(p),ep:10,spark:0,perfect:0,form:0,decoy:0,slow:0,knock:0,wake:0,jump:0,crouch:0,modifier:'',modTime:0,used:Array(10).fill(0),guardExhaust:false,region:'body',airMax:.64,
-  x:-1.77*dir,hp:h.hp,attack:null,stun:0,vx:0,blocking:false,guardTime:0,latch:0,
+  deck:{quick:0,heavy:0,block:0},guardKind:0,x:-2.4*dir,hp:h.hp,attack:null,stun:0,vx:0,blocking:false,guardTime:0,latch:0,
   run:0,walk:0,stepPhase:0,flash:0,combo:0,maxCombo:0,hits:0,chain:0,streak:0,burst:0,
   chainTime:0,input:null,dash:0,dashTime:0,evade:0,damage:0,parries:0,lock:0,air:0,ice:0,scorch:0,burnClock:0,specials:0,noticeTime:0,notice:'',link:null,repeats:0,lastTime:0}
 }
@@ -58,6 +58,14 @@ export class Duel{
   this.cmd=[command(),command()];this.ai={next:.67,hold:0,seen:null,wait:0,plan:null}
   this.time=90;this.freeze=0;this.done=false;this.winner=null;this.practice=-1;this.practiceWait=0
  }
+ get cards(){return this.practice<0||this.practice===10}
+ card(i,key){
+  const f=this.f[i],slot=this.cards?f.deck[key]:key==='quick'?1:key==='heavy'?2:0
+  return ({quick:[['Šut','kickIcon','kick'],['Direkt','punch',''],['Metla','kickIcon','sweep']],
+   heavy:[[f.id?'Koplje':'Plamen',f.id?'ice':'fire','shard'],['Bacanje','grip','throw'],['Kroše','smash',''],['Okret','kickIcon','spin']],
+   block:[['Gard','guard'],['Kontra','grip'],['Štit','guard']]})[key][slot]
+ }
+ rotate(f,key){if(this.cards)f.deck[key]=(f.deck[key]+1)%(key==='heavy'?4:3)}
  get distance(){return this.f[1].x-this.f[0].x}
  notice(i,text){this.f[i].notice=text;this.f[i].noticeTime=.66}
  lose(i,why){
@@ -81,8 +89,8 @@ export class Duel{
  vertical(i,sign){
   const f=this.f[i]
   if(this.done||f.stun>0||f.attack||f.ice>0||this.practiceWait||f.jump>0)return
-  this.lose(i);f.modifier=sign<0?'up':'down';f.modTime=.55;f.latch=0;f.blocking=false
-  f.jump=sign<0?.69:0;f.crouch=sign>0?.59:0;this.emit('dash',i)
+  this.lose(i);f.modifier=sign<0?'up':'down';f.modTime=this.practice>=0?1.1:.78;f.latch=0;f.blocking=false
+  f.jump=sign<0?.69:0;f.crouch=sign>0?.59:0;f.noticeTime=0;this.emit('dash',i);return true
  }
  power(i,key){
   const f=this.f[i],g=this.f[1-i]
@@ -93,7 +101,12 @@ export class Duel{
    this.lose(1-i);this.notice(i,'OSLOBAĐANJE');this.emit('clash',i)
   }else{
    if(f.stun||f.attack||f.ice||f.input||f.knock||f.lock||f.dashTime>.43){this.notice(i,'SAČEKAJ OPORAVAK');return false}
-   if(key==='form'&&f.lv>=20){
+   if(key==='special'&&this.cards){
+    this.lose(i);f.blocking=false;f.modTime=f.latch=f.jump=f.crouch=0
+    const move={style:'shard',name:f.id?'Ledena kometa':'Solarni prasak',power:42,wind:.88,back:.58,step:0,reach:11,push:2.1,effect:f.id?'ice':'fire'}
+    f.attack={key:'heavy',move,wind:move.wind,t:0,duration:1.46,variant:'special',fin:true,resolved:false}
+    this.emit('charge',i,move.name)
+   }else if(key==='form'&&f.lv>=20){
     f.form=12;f.ep=10;this.emit('form',i,names[f.id][0])
    }else if(key==='ultimate'&&f.lv>=50){
     f.input={key:'heavy',variant:'ultimate',life:.45};f.latch=0;this.lose(i)
@@ -104,6 +117,7 @@ export class Duel{
  queue(i,key,charge=false){
   const f=this.f[i]
   if(this.done||this.practiceWait>0||!f.hp||!Object.hasOwn(beats,key))return
+  if(f.attack?.variant==='special'&&!f.attack.resolved)return
   if(f.stun>.115||f.ice>0){this.notice(i,'SAČEKAJ');return}
   if(f.attack&&!f.attack.resolved){
    if(!f.attack.dirty)f.attack.duration+=.39
@@ -112,7 +126,7 @@ export class Duel{
   if(key==='block'){
    if(f.link)this.lose(i)
    if(!f.blocking&&f.ep<this.cost(i,key)){this.notice(i,'NEMA ENERGIJE');return}
-   f.latch=.39;f.input=null;return
+   f.latch=(f.blocking?f.guardKind:f.deck.block)===2?1.55:1.12;f.input=null;return
   }
   if(!f.link&&f.attack?.resolved&&f.attack.duration-f.attack.t>.14){this.notice(i,'OPORAVAK');return}
   if(f.input){
@@ -122,7 +136,7 @@ export class Duel{
   const link=f.link?.next===key?f.link:null
   if(f.link&&!link)this.lose(i,'POGREŠAN POTEZ')
   const mod=f.modTime>0?f.modifier:''
-  const variant=link?'':charge?'charge':key==='heavy'&&f.blocking?'throw':mod?mod+(key==='quick'?'Q':'H'):''
+  const variant=link?'':charge?'charge':key==='heavy'&&f.blocking&&this.cmd[i].guard?'throw':mod?mod+(key==='quick'?'Q':'H'):''
   const cost=this.cost(i,key,link,variant)
   if(f.ep+1e-6<cost){this.notice(i,'TREBA '+cost+' EP');return}
   if(link)f.link=null
@@ -143,7 +157,7 @@ export class Duel{
    if(f.attack&&f.attack.t<f.attack.wind+.1)return false
    f.attack=null;if(f.link)this.lose(i,'PREKINUTA SERIJA')
   }
-  f.input=null;f.modifier=key;f.modTime=.5;f.crouch=0
+  f.input=null;f.modifier=key;f.modTime=this.practice>=0?1:.58;f.crouch=0
   f.dash=sign*9;f.dashTime=.58;f.evade=(sign!==f.dir?.145+(f.id?.04:0):.105)+.004*f.p.stat[4]
   f.blocking=false;f.latch=0
   this.emit('dash',i);return true
@@ -151,7 +165,7 @@ export class Duel{
  setPractice(route){
   this.practice=route
   this.f=this.f.map(f=>fighter(f.id,f.dir,profile({xp:1e6})));if(route===10)this.f[0].spark=100
-  this.f[0].x=-1.03;this.f[1].x=1.03;this.cmd[1]=command()
+  this.f[0].x=route===10?-2.4:-1.30;this.f[1].x=-this.f[0].x;this.cmd[1]=command()
   this.time=90;this.freeze=0;this.practiceWait=0;this.drillClock=.79
  }
  drill(dt){
@@ -160,8 +174,8 @@ export class Duel{
   if(this.practice===10&&you.form<=0&&!you.input&&!you.attack)you.spark=100
   const busy=you.link||you.input?.link||you.attack?.link
   c.guard=this.practice===2&&!busy&&!cpu.stun
-  c.walk=this.distance>2.24&&!busy?-1:0
-  if(this.practice===1&&this.drillClock<=0&&!cpu.attack&&!busy&&!cpu.stun&&this.distance<2.4){
+  c.walk=this.practice!==10&&this.distance>2.64&&!busy?-1:0
+  if(this.practice===1&&this.drillClock<=0&&!cpu.attack&&!busy&&!cpu.stun&&this.distance<2.78){
    this.queue(1,'quick');this.drillClock=1.7
   }
  }
@@ -209,9 +223,10 @@ export class Duel{
   if(a.hold>0||a.next>0)return
   const br=[1.5,1.15,.86,.7,.57][l];a.next=br*(.67+r()*.72)
   c.walk=0
-  if(d>2.48){
+  if(d>3.05){
+   if(!cpu.modTime&&cpu.deck.heavy===0&&cpu.ep>=3&&r()<.68){this.queue(1,'heavy');return}
    if(d<3.5&&r()<.41)this.queue(1,'heavy')
-   else{c.walk=-1;a.next=Math.min(.38,(d-1.85)/cpu.h.speed);if(d>4&&r()<.28)this.dash(1,-1)}
+   else{c.walk=-1;a.next=Math.min(.38,(d-2.9)/cpu.h.speed);if(d>4&&r()<.28)this.dash(1,-1)}
   }else if(you.blocking&&r()<[.25,.36,.57,.73,.88][l])this.queue(1,'heavy')
   else{
    const chance=r()
@@ -254,7 +269,12 @@ export class Duel{
    if(cost>f.ep+1e-6){this.lose(i,'NEMA ENERGIJE');return}
    f.ep=Math.max(0,f.ep-cost)
    const rank=link?tier(f.p.uses[link.route]):0
+   const styleCard=!variant&&!link&&this.card(i,key)[2]
    let move=fin?art:link?followThrough[f.id]:f.h[key]
+   if(styleCard==='shard')move={style:'shard',wind:move.wind,step:0,reach:11,power:f.id?14:16,effect:f.id?'slow':'fire',push:.9,back:.45}
+   else if(styleCard==='throw')move={style:'throw',wind:.46,step:1.14,reach:2.02,power:20,push:1.73,back:.5}
+   else if(styleCard)move={...move,style:styleCard,reach:2.25,step:1.15,push:styleCard==='spin'?1.52:.21}
+   if(!ultimate)this.rotate(f,key)
    if(ultimate)move={name:names[f.id][2],style:'shard',power:59,wind:.53,back:.8,reach:9.9,step:.35,push:1.75,effect:f.id?'ice':'fire'}
    else if(openers[variant]){
     const [style,power,wind,step]=openers[variant]
@@ -279,9 +299,9 @@ export class Duel{
   if(guard&&!f.blocking){
    const cost=this.cost(i,'block')
    if(f.ep+1e-6<cost){guard=false;f.guardExhaust=true;f.latch=0}
-   else f.ep=Math.max(0,f.ep-cost)
-  }else if(guard&&f.guardTime>.39&&this.practice<0){
-   f.ep=Math.max(0,f.ep-dt*1.8)
+   else {f.ep=Math.max(0,f.ep-cost);f.guardKind=f.deck.block;this.rotate(f,'block')}
+  }else if(guard&&f.guardTime>1.12&&this.practice<0){
+   f.ep=Math.max(0,f.ep-dt*1.3)
    if(f.ep===0){guard=false;f.guardExhaust=true;f.latch=0;this.notice(i,'GARD JE PAO')}
   }
   f.guardTime=guard?f.guardTime+dt:0;f.blocking=guard
@@ -290,12 +310,17 @@ export class Duel{
    const a=f.attack,m=a.move,prev=a.t;a.t+=dt
    const travel=t=>{const p=clamp((t/a.wind-.12)/.88);return p*p*(3-2*p)}
    const step=(travel(a.t)-travel(prev))*m.step
-   f.x+=f.dir*Math.min(step,Math.max(0,this.distance-1.71))
+   f.x+=f.dir*Math.min(step,Math.max(0,this.distance-1.92))
+   if(m.style==='shard'&&!a.resolved&&a.t>=a.wind){
+    if(a.shot==null){a.shot=f.x+f.dir*1.05;this.emit('release',i)}
+    a.shot+=f.dir*dt*(a.variant==='special'?7:11)
+    a.t=a.wind
+   }
    if(a.t>a.duration)f.attack=null
   }else if(f.stun<=0){
    if(f.dashTime>=.43)walk=f.dash
    else if(!guard&&this.practiceWait<=0)walk=c.walk*f.h.speed*(f.slow?.54:1)*(f.crouch?.35:1)
-   if(walk*f.dir>0&&this.distance<=1.69)walk=0
+   if(walk*f.dir>0&&this.distance<=1.95)walk=0
    f.x+=walk*dt
   }
   f.walk=walk;f.run+=(walk/f.h.speed-f.run)*Math.min(1,dt*14)
@@ -312,12 +337,12 @@ export class Duel{
   const wall=style==='ram'&&4.9-g.x*f.dir<1.6
   if(special){f.burst=.38;f.specials++;f.streak=3;f.link=null}
   const perfect=counter&&f.guardTime<=.128+.02*f.p.talent[1]
-  const ultimate=a?.variant==='ultimate',route=a?.link?.route,evo=a?.rank>=5?f.p.evo[route]:-1
+  const ultimate=['special','ultimate'].includes(a?.variant),route=a?.link?.route,evo=a?.rank>=5?f.p.evo[route]:-1
   if(perfect){f.perfect++;if(f.id)f.ep=Math.min(10,f.ep+1)}
   if(f.combo===3&&!f.id)f.ep=Math.min(10,f.ep+.5)
   if(special&&!ultimate)f.used[route]++
   const boost=f.p.stance&&f.lv>=40
-  let dmg=counter?(perfect?12:8):m.power+(wall?6:0)
+  let dmg=counter?(perfect?12:8)+(f.guardKind===1?4:0):m.power+(wall?6:0)
   dmg*=1+f.p.stat[special?6:1]*(special?.015:.012)
   if(f.combo>1)dmg*=1+.04*f.p.talent[0]
   if(a?.rank>=2)dmg*=1.05
@@ -328,7 +353,7 @@ export class Duel{
   if(evo===2&&special)dmg*=reason==='break'?1.6:1.13
   if(f.combo>3)dmg*=Math.max(.44,1-(f.combo-3)*.115)
   const points=Math.min(g.hp,Math.max(1,Math.round(dmg*(1-.01*g.p.stat[3]))))
-  for(const x of [f,g])if(!x.form)x.spark=Math.min(100,x.spark+(x===f?points*.34+(perfect?12:0)+(special?6:0)+(wall&&!x.id?8:0):points*.43)*(1+.05*x.p.talent[4]))
+  for(const x of [f,g])if(!x.form&&!(ultimate&&x===f))x.spark=Math.min(100,x.spark+(x===f?points*.62+(perfect?12:0)+(special?6:0)+(wall&&!x.id?8:0):points*.54)*(1+.05*x.p.talent[4]))
   g.region=style==='sweep'||style==='cut'?'leg':key==='quick'||style==='upper'?'head':'body'
   g.jump=g.crouch=g.modTime=0
   g.hp-=points;g.flash=.11;f.hits++;f.damage+=points
@@ -339,7 +364,7 @@ export class Duel{
   if(style==='upper'||effect==='air'||special&&evo===1){
    g.airMax=g.air=evo===1?.91:.67;g.stun=g.air+.04
   }
-  if(effect==='down'||style==='throw'||a?.link?.index===8){g.knock=.82;g.stun=.83;g.air=0}
+  if(effect==='down'||style==='throw'||a?.link?.index===8){g.knock=.82;g.stun=.83;g.air=0;if(style==='throw')g.air=g.airMax=.62}
   if(effect==='slow')g.slow=3
   if(effect==='decoy')f.decoy=2
   if(effect==='retreat'||style==='knee'&&f.id&&special)f.vx=-f.dir*11.6
@@ -365,13 +390,19 @@ export class Duel{
  strike(i){
   const f=this.f[i],g=this.f[1-i],a=f.attack,r=g.attack
   if(!a||a.resolved||a.t+1e-6<a.wind)return
-  const evade=g.decoy>0||g.wake>0||g.evade>0&&(g.dash*g.dir<0||a.move.style==='shard')||g.jump>.1&&['sweep','cut'].includes(a.move.style)||g.crouch>.08&&a.key==='quick'&&!a.move.style
+  const shot=a.move.style==='shard'
+  if(shot&&(a.shot==null||(g.x-a.shot)*f.dir>.58))return
+  const evade=shot&&g.jump>.16&&g.jump<.54||g.decoy>0||g.wake>0||g.evade>0&&(g.dash*g.dir<0||a.move.style==='shard')||g.jump>.1&&['sweep','cut'].includes(a.move.style)||g.crouch>.08&&a.key==='quick'&&!a.move.style
   if(evade){g.ep=Math.min(10,g.ep+g.p.talent[2]*.5);g.decoy=0;this.notice(1-i,'IZMAK')}
   if(this.distance>a.move.reach||evade){a.resolved=true;a.duration+=.21;this.lose(i,'PROMAŠAJ');this.emit('miss',i,a.key);return}
-  if(a.move.style==='shard'&&g.blocking&&a.variant!=='ultimate'){
+  if(shot&&g.blocking&&a.key==='quick'){
    a.resolved=true;this.lose(i);this.emit('clash',i);this.freeze=.06;return
   }
-  const defense=g.blocking?'block':r&&!r.resolved?r.key:null
+  if(a.variant==='special'){this.land(i,a.key,'hit');return}
+  if(shot&&r?.move.style==='shard'&&r.shot!=null&&!r.resolved&&a.variant!=='ultimate'&&r.variant!=='special'){
+   a.resolved=r.resolved=true;this.emit('clash',i);this.freeze=.075;return
+  }
+  const defense=g.blocking?'block':r&&!r.resolved&&this.distance<=Math.min(2.4,r.move.reach+.16)&&r.variant!=='special'?r.key:null
   if(!defense){this.land(i,a.key,'hit');return}
   if(defense===a.key){
    // Equally committed attacks clash without trading life. A late mirror loses on timing.
@@ -386,6 +417,8 @@ export class Duel{
  tick(dt){
   if(this.done)return
   if(this.freeze>0){this.freeze-=dt;return}
+  const cast=this.f.find(f=>f.attack?.variant==='special'&&f.attack.t<f.attack.wind)
+  if(cast){this.act(this.f.indexOf(cast),dt);return}
   if(this.practice>=0){
    if(this.practiceWait>0){
     this.practiceWait-=dt
@@ -400,7 +433,13 @@ export class Duel{
   this.act(0,dt);this.act(1,dt)
   const [a,b]=this.f
   a.x=clamp(a.x,-4.9,3.22);b.x=clamp(b.x,-3.22,4.9)
-  if(this.distance<1.68){const mid=(b.x+a.x)*.5;a.x=mid-.84;b.x=mid+.84}
+  const rest=this.cards&&this.f.every(f=>!f.attack&&!f.link&&!f.stun&&!f.walk&&!f.dashTime)
+  const gap=Math.max(1.91,rest?Math.min(2.83,this.distance+dt*2.55):0)
+  if(this.distance<gap){const mid=clamp((b.x+a.x)*.5,-4.9+gap/2,4.9-gap/2);a.x=mid-gap/2;b.x=mid+gap/2}
+  const left=a.attack,right=b.attack
+  if(left?.shot!=null&&right?.shot!=null&&!left.resolved&&!right.resolved&&left.shot>=right.shot&&!left.fin&&!right.fin){
+   left.resolved=right.resolved=true;this.freeze=.075;this.emit('clash',0)
+  }
   if(a.hp*b.hp>0)this.strike(0)
   if(a.hp*b.hp>0)this.strike(1)
   if(this.practice>=0){if(a.hp*b.hp===0&&!this.practiceWait)this.practiceWait=1.2;return}

@@ -26,11 +26,14 @@ export class Swipes{
   const dx=x-p.x,dy=y-p.y
   if(p.vertical)return
   if(!p.swipe){
-   if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*.86){
+   if(Math.abs(dx)<16||Math.abs(dx)<Math.abs(dy)*.86){
     if(Math.abs(dy)>24){
-     this.cancelAction(p);p.action=null;p.vertical=true
+     const action=p.action;this.cancelAction(p);p.action=null;p.vertical=true
      if(this.owner===id){this.io.walk(0);this.owner=null}
-     if(at-p.at<520)this.io.vertical?.(Math.sign(dy))
+     if(at-p.at<720){
+      if(this.io.flick&&['quick','heavy'].includes(action))this.io.flick(Math.sign(dy),action)
+      else this.io.vertical?.(Math.sign(dy))
+     }
     }
     return
    }

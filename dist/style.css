@@ -427,3 +427,20 @@ header{align-items:center}
 }
 #powers #burst.standby{background:#0c1935e8;color:#9defff}
 #powers #burst.standby:before{content:"✦";padding-right:5px}
+
+#actions button,#actions #heavy,#actions #quick,#actions #block{bottom:0;width:var(--size);height:calc(1.23 * var(--size));border-radius:15% 5%;letter-spacing:.02em;gap:2px;line-height:1}
+#actions button svg{height:36%;width:49%;margin:0}
+#actions button span{margin:0}
+#actions button small{font-size:.83em;animation:deal .23s ease-out;background:#0a0c22db;color:white;padding:2px 4px;border-radius:3px}
+#actions button:after{top:3%;right:3%}
+#actions #block{background:linear-gradient(145deg,#115c86,#11162a)}
+@keyframes deal{from{transform:translateY(100%);opacity:0}}
+#powers{top:21%;align-items:center;gap:3px}
+#powers button{padding:.45em .66em;font-size:clamp(14px,3.8vh,22px)}
+#powers #special{gap:.22em;background:linear-gradient(90deg,#732713 var(--power),#10162bef var(--power));border-bottom:3px solid #ff7437;color:white}
+[data-hero="1"] #powers #special{background:linear-gradient(90deg,#065da2 var(--power),#10162bef var(--power));border-color:#64ecff}
+#special svg{width:1.2em;height:1.35em;color:var(--gold)}
+#powers #special.ready{animation:pulsePower .74s ease-in-out infinite alternate}
+@keyframes pulsePower{to{filter:brightness(1.65);transform:scale(1.045)}}
+@media(max-aspect-ratio:1/1){#powers{top:16%;left:3vw}#powers button{font-size:clamp(14px,4.2vw,21px)}#controls{--size:15.6vw}#pad{width:calc(2.5 * var(--size))}}
+@media(max-width:360px){#actions button{font-size:12px}}
