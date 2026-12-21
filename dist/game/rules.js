@@ -1,0 +1,414 @@
+import {profile,levelOf,tier,gates,names} from './progress.js'
+// Simulation runs at 120 Hz. The same timing and priority rules apply on both sides.
+export const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v))
+export const beats={quick:'heavy',heavy:'block',block:'quick'}
+export const heroes=[
+ {name:'VUK',hp:330,speed:2.65,color:'#ff6728',light:'#ffee72',special:'Ognjeni očnjaci',
+ quick:{wind:.205,back:.29,reach:1.87,step:.83,power:9,push:.23},
+ heavy:{wind:.57,back:.52,reach:2.06,step:1.55,power:21,push:1.05}},
+ {name:'GAVRAN',hp:288,speed:3.38,color:'#38baff',light:'#96feff',special:'Polarna oluja',
+ quick:{wind:.17,back:.237,reach:1.94,step:.93,power:7,push:.18},
+ heavy:{wind:.475,back:.45,reach:2.18,step:1.58,power:17,push:.87}}
+]
+// After a confirmed opening the next step has a short, visible window.
+export const arts=[
+ [
+  {name:'Ognjeni očnjaci',seq:['quick','quick','heavy'],text:'Dva direkta otvaraju put vatrenom aperkatu koji baca rivala uvis.',style:'upper',power:21,wind:.295,reach:2.08,step:.82,push:1.25,back:.46},
+  {name:'Vučji nalet',seq:['block','in','heavy'],text:'Blokiraj brzi napad, uleti napred i udari ramenom. Uz zid nanosiš još 6 štete.',style:'ram',power:22,wind:.25,reach:2.14,step:1.62,push:1.92,back:.51},
+  {name:'Žar',seq:['heavy','in','quick'],text:'Probij blok, sustigni rivala i pogodi ga kolenom. Vatra nanosi još 6 štete tokom dve sekunde.',style:'knee',power:11,wind:.178,reach:1.97,step:1.17,push:.74,back:.38}
+ ],
+ [
+  {name:'Polarna oluja',seq:['quick','heavy','quick'],text:'Posle direkta zadaj niski rez, pa udarac nogom. Led nakratko zadržava rivala u mestu.',style:'kick',power:16,wind:.225,reach:2.2,step:.96,push:.18,back:.36},
+  {name:'Ledeni odraz',seq:['block','out','quick'],text:'Blokiraj brzi napad, odskoči unazad i pošalji ledeno sečivo preko arene. Rival može da ga blokira.',style:'shard',power:18,wind:.335,reach:6.15,step:0,push:.26,back:.32},
+  {name:'Kandže',seq:['heavy','in','quick'],text:'Probij blok, uleti napred i udari kolenom. Automatski odskočiš van dometa kratkog udarca.',style:'knee',power:14,wind:.167,reach:2.01,step:1.22,push:.46,back:.34}
+ ]
+]
+const branches=[
+ [['Plameni udarac','Kroše koji pali rivala.','cross',19,'fire'],['Vučji skok','Obori ga iz skoka.','kick',20,'down'],['Lom garda','Probij gard laktom.','elbow',23,'break'],['Vatreni tornado','Završi okretom u plamenu.','spin',20,'fire'],['Ugriz vuka','Baci rivala na pod.','throw',25,'down'],['Vatreni talas','Pošalji plamen preko arene.','shard',22,'fire'],['Pakleni uspon','Lansiraj rivala iz skoka.','upper',24,'air']],
+ [['Ledena kandža','Uspori rivala na tri sekunde.','cut',18,'slow'],['Senka gavrana','Udari i odskoči van dometa.','kick',17,'retreat'],['Ledeno koplje','Zamrzni rivala projektilom.','shard',17,'ice'],['Smrznuto tlo','Počisti noge i zaledi rivala.','sweep',17,'ice'],['Ledeni dvojnik','Prvi napad u naredne dve sekunde pogađa iluziju.','cut',15,'decoy'],['Ledena kiša','Uspori rivala rafalom leda.','shard',20,'slow'],['Smrtonosni let','Odbaci protivnika uvis.','kick',22,'air']]]
+const starts=['inQ','upH','downQ','downH','inH','outQ','upQ']
+const ends=[['quick','heavy'],['quick','quick'],['heavy','heavy'],['quick','heavy'],['quick','heavy'],['heavy','quick'],['heavy','heavy']]
+for(let id=0;id<2;id++)branches[id].forEach(([name,text,style,power,effect],i)=>{
+ const shot=style==='shard'
+ arts[id].push({name,text,seq:[starts[i],...ends[i]],style,power,effect,wind:shot?.34:.263,reach:shot?7.1:2.26,step:shot?0:1.27,push:effect==='down'?1.49:.48,back:.4})
+})
+const openers={inQ:['cross',11,.195,1.02],outQ:['cut',10,.23,1.81],upQ:['upper',11,.205,.91],downQ:['sweep',9,.21,.91],inH:['ram',22,.42,1.36],outH:['spin',25,.49,1.86],upH:['kick',23,.34,1.31],downH:['upper',22,.438,1.41],charge:['elbow',30,.41,1.47],throw:['throw',19,.38,.46]}
+export const tailKeys=['in','quick','heavy','quick','quick','heavy']
+export function pathway(id,route,extended=false){
+ const seq=arts[id][route].seq
+ return extended?[...seq,...tailKeys]:seq
+}
+const directions=['in','out']
+const followThrough=[
+ {style:'cross',power:8,wind:.175,reach:1.94,step:.67,push:.145,back:.31},
+ {style:'cut',power:12,wind:.218,reach:2.06,step:.85,push:.11,back:.34}
+]
+function fighter(id,dir,p=profile()){
+ const base=heroes[id],h={...base,hp:Math.round(base.hp*(1+.015*p.stat[0])),speed:base.speed*(1+.02*p.stat[4])}
+ return {id,h,dir,p,lv:levelOf(p),ep:10,spark:0,perfect:0,form:0,decoy:0,slow:0,knock:0,wake:0,jump:0,crouch:0,modifier:'',modTime:0,used:Array(10).fill(0),guardExhaust:false,region:'body',airMax:.64,
+  x:-1.77*dir,hp:h.hp,attack:null,stun:0,vx:0,blocking:false,guardTime:0,latch:0,
+  run:0,walk:0,stepPhase:0,flash:0,combo:0,maxCombo:0,hits:0,chain:0,streak:0,burst:0,
+  chainTime:0,input:null,dash:0,dashTime:0,evade:0,damage:0,parries:0,lock:0,air:0,ice:0,scorch:0,burnClock:0,specials:0,noticeTime:0,notice:'',link:null,repeats:0,lastTime:0}
+}
+const command=()=>({walk:0,guard:false})
+export class Duel{
+ constructor(id=0,level=1,emit=()=>{},random=Math.random,build=profile()){
+  this.build=profile(build);this.minLevel=level
+  this.f=[fighter(id,1,this.build),fighter(1-id,-1)];this.level=level;this.emit=emit;this.random=random
+  this.cmd=[command(),command()];this.ai={next:.67,hold:0,seen:null,wait:0,plan:null}
+  this.time=90;this.freeze=0;this.done=false;this.winner=null;this.practice=-1;this.practiceWait=0
+ }
+ get distance(){return this.f[1].x-this.f[0].x}
+ notice(i,text){this.f[i].notice=text;this.f[i].noticeTime=.66}
+ lose(i,why){
+  const f=this.f[i]
+  f.link=null;f.streak=0;f.combo=0
+  if(why)this.notice(i,why)
+ }
+ open(i,route,index){
+  const f=this.f[i]
+  if(i===0&&this.practice>=0&&this.practice!==10&&route!==(this.practice===11?0:this.practice)){this.lose(i,'POČNI ZADATIM POTEZOM');return}
+  const next=pathway(f.id,route,true)[index]
+  const life=(directions.includes(next)?.87:.635)*(this.practice>=0?1.7:1)*(1+.02*f.p.stat[5])
+  f.link={route,index,next,life,max:life};f.streak=index;f.noticeTime=0
+ }
+ cost(i,key,link,variant){
+  if(this.practice>=0)return 0
+  if(key==='block')return 1
+  if(link)return link.index===2?4:1
+  return variant==='ultimate'?0:variant==='charge'?4:key==='heavy'?3:2
+ }
+ vertical(i,sign){
+  const f=this.f[i]
+  if(this.done||f.stun>0||f.attack||f.ice>0||this.practiceWait||f.jump>0)return
+  this.lose(i);f.modifier=sign<0?'up':'down';f.modTime=.55;f.latch=0;f.blocking=false
+  f.jump=sign<0?.69:0;f.crouch=sign>0?.59:0;this.emit('dash',i)
+ }
+ power(i,key){
+  const f=this.f[i],g=this.f[1-i]
+  if(this.done||this.practiceWait||f.spark<100||f.form>0)return false
+  if(key==='burst'){
+   if(!f.stun&&!f.ice&&!f.knock){this.notice(i,'KAD PRIMIŠ UDARAC');return false}
+   f.stun=f.air=f.ice=f.knock=f.scorch=0;f.evade=.49;g.vx=f.dir*18;g.stun=.32;g.attack=g.input=null
+   this.lose(1-i);this.notice(i,'OSLOBAĐANJE');this.emit('clash',i)
+  }else{
+   if(f.stun||f.attack||f.ice||f.input||f.knock||f.lock||f.dashTime>.43){this.notice(i,'SAČEKAJ OPORAVAK');return false}
+   if(key==='form'&&f.lv>=20){
+    f.form=12;f.ep=10;this.emit('form',i,names[f.id][0])
+   }else if(key==='ultimate'&&f.lv>=50){
+    f.input={key:'heavy',variant:'ultimate',life:.45};f.latch=0;this.lose(i)
+   }else return false
+  }
+  f.spark=0;return true
+ }
+ queue(i,key,charge=false){
+  const f=this.f[i]
+  if(this.done||this.practiceWait>0||!f.hp||!Object.hasOwn(beats,key))return
+  if(f.stun>.115||f.ice>0){this.notice(i,'SAČEKAJ');return}
+  if(f.attack&&!f.attack.resolved){
+   if(!f.attack.dirty)f.attack.duration+=.39
+   f.attack.dirty=true;this.lose(i,'PRERANO');return
+  }
+  if(key==='block'){
+   if(f.link)this.lose(i)
+   if(!f.blocking&&f.ep<this.cost(i,key)){this.notice(i,'NEMA ENERGIJE');return}
+   f.latch=.39;f.input=null;return
+  }
+  if(!f.link&&f.attack?.resolved&&f.attack.duration-f.attack.t>.14){this.notice(i,'OPORAVAK');return}
+  if(f.input){
+   if(f.input.link){f.input.link=null;f.input.dirty=true;this.lose(i,'PRERANO')}
+   return
+  }
+  const link=f.link?.next===key?f.link:null
+  if(f.link&&!link)this.lose(i,'POGREŠAN POTEZ')
+  const mod=f.modTime>0?f.modifier:''
+  const variant=link?'':charge?'charge':key==='heavy'&&f.blocking?'throw':mod?mod+(key==='quick'?'Q':'H'):''
+  const cost=this.cost(i,key,link,variant)
+  if(f.ep+1e-6<cost){this.notice(i,'TREBA '+cost+' EP');return}
+  if(link)f.link=null
+  f.input={key,life:link?.46:.23,link,variant};f.modTime=0
+ }
+ dash(i,sign){
+  const f=this.f[i],key=sign===f.dir?'in':'out'
+  if(f.stun>0||f.ice>0||this.done||this.practiceWait>0)return false
+  const follow=f.link?.next===key
+  if(!follow&&f.dashTime>0)return false
+  if(f.attack&&!f.attack.resolved){
+   if(f.attack.t>f.attack.wind*.46||f.attack.fin)return false
+   f.attack=null;this.lose(i,'VARKA')
+  }
+  if(follow){if(f.link.index===3&&f.link.life>=.43)f.ep=Math.min(10,f.ep+1)
+   f.attack=null;this.open(i,f.link.route,f.link.index+1)}
+  else{
+   if(f.attack&&f.attack.t<f.attack.wind+.1)return false
+   f.attack=null;if(f.link)this.lose(i,'PREKINUTA SERIJA')
+  }
+  f.input=null;f.modifier=key;f.modTime=.5;f.crouch=0
+  f.dash=sign*9;f.dashTime=.58;f.evade=(sign!==f.dir?.145+(f.id?.04:0):.105)+.004*f.p.stat[4]
+  f.blocking=false;f.latch=0
+  this.emit('dash',i);return true
+ }
+ setPractice(route){
+  this.practice=route
+  this.f=this.f.map(f=>fighter(f.id,f.dir,profile({xp:1e6})));if(route===10)this.f[0].spark=100
+  this.f[0].x=-1.03;this.f[1].x=1.03;this.cmd[1]=command()
+  this.time=90;this.freeze=0;this.practiceWait=0;this.drillClock=.79
+ }
+ drill(dt){
+  const [you,cpu]=this.f,c=this.cmd[1]
+  this.drillClock-=dt
+  if(this.practice===10&&you.form<=0&&!you.input&&!you.attack)you.spark=100
+  const busy=you.link||you.input?.link||you.attack?.link
+  c.guard=this.practice===2&&!busy&&!cpu.stun
+  c.walk=this.distance>2.24&&!busy?-1:0
+  if(this.practice===1&&this.drillClock<=0&&!cpu.attack&&!busy&&!cpu.stun&&this.distance<2.4){
+   this.queue(1,'quick');this.drillClock=1.7
+  }
+ }
+ aiStep(dt){
+  const [you,cpu]=this.f,a=this.ai,c=this.cmd[1],r=this.random,l=this.level,d=this.distance
+  if(l>=3&&cpu.spark>=100&&cpu.stun>.3&&r()<.045)this.power(1,'burst')
+  if(l>=1&&you.repeats>=2&&you.lastKey==='quick'&&!cpu.attack&&!cpu.stun&&!cpu.link&&you.attack&&!you.attack.resolved&&a.read!==you.attack&&cpu.ep>=1&&d<2.75){
+   a.read=you.attack
+   if(r()<[0,.22,.63,.76,.87][l]){c.guard=true;a.hold=.45;a.next=.42;c.walk=0;return}
+  }
+  if(cpu.ep<1.95&&!cpu.link&&a.hold<=0){c.guard=false;c.walk=d<3?.67:0;a.hold=0;a.next=.15;return}
+  a.next-=dt;a.hold-=dt;a.wait-=dt
+  if(a.hold<=0)c.guard=false
+  if(cpu.attack&&!cpu.attack.resolved||cpu.stun>0){c.walk=0;return}
+  if(cpu.link){
+   if(!a.linkPlan||a.linkPlan.link!==cpu.link)a.linkPlan={link:cpu.link,delay:.18+r()*.15,attempt:r()<[.07,.21,.41,.58,.73][l]}
+   a.linkPlan.delay-=dt
+   if(a.linkPlan.delay<=0&&a.linkPlan.attempt){
+    c.guard=false;a.hold=0;a.linkPlan.attempt=false
+    if(directions.includes(cpu.link.next))this.dash(1,cpu.link.next==='in'?-1:1)
+    else this.queue(1,cpu.link.next)
+    a.next=.37;return
+   }
+   if(a.linkPlan.attempt)return
+  }
+  if(cpu.attack){c.walk=0;return}
+  if(you.attack?.resolved&&!cpu.link&&you.attack.duration-you.attack.t>.2&&a.punish!==you.attack&&d<2.64){
+   a.punish=you.attack
+   if(r()<[.09,.27,.56,.78,.92][l]){
+    a.next=.51;c.guard=false;a.hold=0;this.queue(1,'quick');return
+   }
+  }
+  if(you.attack!==a.seen){
+   a.seen=you.attack
+   if(you.attack&&!you.attack.resolved&&r()<Math.min(.96,[.06,.16,.27,.43,.59][l]+Math.max(0,you.repeats-1)*[.06,.15,.29,.38,.45][l])){
+    a.wait=[.18,.149,.123,.105,.085][l]+r()*.041
+    a.plan=you.attack.key==='heavy'?'quick':'block'
+   }else a.plan=null
+  }
+  if(a.plan&&a.wait<=0&&you.attack&&!you.attack.resolved&&d<3.22){
+   if(a.plan==='quick'){this.queue(1,'quick');c.guard=false}
+   else{c.guard=true;a.hold=.47}
+   c.walk=0;a.next=.48;a.plan=null;return
+  }
+  if(a.hold>0||a.next>0)return
+  const br=[1.5,1.15,.86,.7,.57][l];a.next=br*(.67+r()*.72)
+  c.walk=0
+  if(d>2.48){
+   if(d<3.5&&r()<.41)this.queue(1,'heavy')
+   else{c.walk=-1;a.next=Math.min(.38,(d-1.85)/cpu.h.speed);if(d>4&&r()<.28)this.dash(1,-1)}
+  }else if(you.blocking&&r()<[.25,.36,.57,.73,.88][l])this.queue(1,'heavy')
+  else{
+   const chance=r()
+   if(l>=3&&chance<.08&&cpu.ep>=4){this.vertical(1,r()>.6?-1:1);this.queue(1,r()<.5?'quick':'heavy')}
+   else if(chance<.11){c.walk=1;a.next=.25}
+   else if(chance<.31){c.guard=true;a.hold=.52}
+   else if(chance<.58)this.queue(1,'heavy')
+   else this.queue(1,'quick')
+  }
+ }
+ act(i,dt){
+  const f=this.f[i],c=this.cmd[i],s=f.p.stat
+  if(f.knock>0&&f.knock<=dt){f.wake=.33;f.evade=.18}
+  if(!c.guard&&f.latch===0)f.guardExhaust=false
+  if(this.practice>=0)f.ep=10
+  else if(!f.blocking){
+   const regen=f.attack?.5:Math.abs(c.walk)>.1||f.dashTime>0?1.5:2
+   f.ep=Math.min(10,f.ep+dt*regen*(1+s[8]*.02)*(f.form?1.4:1))
+  }
+  for(const k of ['stun','chainTime','flash','evade','dashTime','latch','burst','lock','noticeTime','air','ice','jump','crouch','modTime','knock','wake','form','slow','decoy'])f[k]=Math.max(0,f[k]-dt)
+  if(f.scorch>0){
+   f.burnClock-=dt
+   if(f.burnClock<=0){
+    const points=Math.min(2,f.hp)
+    f.scorch--;f.burnClock=.65;f.hp-=points;this.f[1-i].damage+=points
+    this.emit('burn',i,points)
+   }
+  }
+  if(f.link&&(f.link.life-=dt)<=0)this.lose(i,'PREKASNO')
+  if(f.input&&(f.input.life-=dt)<0){if(f.input.link)this.lose(i);f.input=null}
+  f.x+=f.vx*dt;f.vx*=Math.exp(-dt*10)
+  if(f.input?.link&&f.attack?.resolved&&f.attack.t>=f.attack.wind+.115)f.attack=null
+  const free=this.practiceWait<=0&&!f.attack&&f.stun<=0&&f.ice<=0&&f.dashTime<.43&&f.lock<=0
+  if(free&&f.input&&(!c.guard||f.input.link||['throw','ultimate'].includes(f.input.variant))){
+   const {key,link,dirty,variant}=f.input
+   const art=link?arts[f.id][link.route]:null
+   const ultimate=variant==='ultimate',fin=link?.index===2||ultimate
+   const cost=this.cost(i,key,link,variant)
+   f.input=null;f.latch=0
+   if(cost>f.ep+1e-6){this.lose(i,'NEMA ENERGIJE');return}
+   f.ep=Math.max(0,f.ep-cost)
+   const rank=link?tier(f.p.uses[link.route]):0
+   let move=fin?art:link?followThrough[f.id]:f.h[key]
+   if(ultimate)move={name:names[f.id][2],style:'shard',power:59,wind:.53,back:.8,reach:9.9,step:.35,push:1.75,effect:f.id?'ice':'fire'}
+   else if(openers[variant]){
+    const [style,power,wind,step]=openers[variant]
+    move={style,power,wind,step,back:key==='heavy'?.48:.31,reach:variant==='throw'?1.94:2.08,push:style==='throw'?1.7:.24}
+   }else if(link?.index>=4){
+    const last=link.index===8,style=['cross','upper','knee','cross','spin'][link.index-4]
+    move={style,power:last?17:10,wind:last?.29:.172,step:1.28,back:.31,reach:2.26,push:last?1.58:.16}
+   }
+   move={...move,back:move.back*(1-s[7]*.015)*(rank>=3?.86:1)}
+   f.chain=key==='quick'&&f.chainTime>0?(f.chain+1)%3:0
+   f.chainTime=key==='quick'?.88:0
+   if(!link){f.combo=0;f.streak=0}
+   f.repeats=key===f.lastKey&&this.time>f.lastTime-2.05?f.repeats+1:1
+   f.lastKey=key;f.lastTime=this.time
+   const predictable=this.practice<0&&!link&&f.repeats>=3
+   if(predictable)this.notice(i,'PREDVIDLJIVO')
+   const wind=move.wind*(1-s[2]*.01)*(f.form?.92:1)+(predictable?.126:0)+(i===1&&!link?(key==='heavy'?[.35,.25,.17,.115,.055]:[.34,.26,.19,.13,.09])[this.level]:0)
+   f.attack={key,move,variant,rank,wind,t:0,resolved:false,duration:wind+move.back+(predictable?.27:0),link,fin,dirty}
+   this.emit('attack',i,key)
+  }
+  let guard=free&&!f.attack&&(c.guard||f.latch>0)&&!f.guardExhaust
+  if(guard&&!f.blocking){
+   const cost=this.cost(i,'block')
+   if(f.ep+1e-6<cost){guard=false;f.guardExhaust=true;f.latch=0}
+   else f.ep=Math.max(0,f.ep-cost)
+  }else if(guard&&f.guardTime>.39&&this.practice<0){
+   f.ep=Math.max(0,f.ep-dt*1.8)
+   if(f.ep===0){guard=false;f.guardExhaust=true;f.latch=0;this.notice(i,'GARD JE PAO')}
+  }
+  f.guardTime=guard?f.guardTime+dt:0;f.blocking=guard
+  let walk=0
+  if(f.attack){
+   const a=f.attack,m=a.move,prev=a.t;a.t+=dt
+   const travel=t=>{const p=clamp((t/a.wind-.12)/.88);return p*p*(3-2*p)}
+   const step=(travel(a.t)-travel(prev))*m.step
+   f.x+=f.dir*Math.min(step,Math.max(0,this.distance-1.71))
+   if(a.t>a.duration)f.attack=null
+  }else if(f.stun<=0){
+   if(f.dashTime>=.43)walk=f.dash
+   else if(!guard&&this.practiceWait<=0)walk=c.walk*f.h.speed*(f.slow?.54:1)*(f.crouch?.35:1)
+   if(walk*f.dir>0&&this.distance<=1.69)walk=0
+   f.x+=walk*dt
+  }
+  f.walk=walk;f.run+=(walk/f.h.speed-f.run)*Math.min(1,dt*14)
+  f.stepPhase+=dt*walk*f.dir*5.2
+ }
+ land(i,key,reason){
+  const f=this.f[i],g=this.f[1-i],counter=key==='block'
+  const a=counter?null:f.attack,m=a?.move,style=m?.style
+  const special=!!a?.fin
+  if(counter){f.parries++;f.latch=0;f.repeats=0}
+  else {a.resolved=true;a.t=Math.max(a.t,a.wind)}
+  f.combo=a?.link?f.combo+1:1
+  f.maxCombo=Math.max(f.combo,f.maxCombo)
+  const wall=style==='ram'&&4.9-g.x*f.dir<1.6
+  if(special){f.burst=.38;f.specials++;f.streak=3;f.link=null}
+  const perfect=counter&&f.guardTime<=.128+.02*f.p.talent[1]
+  const ultimate=a?.variant==='ultimate',route=a?.link?.route,evo=a?.rank>=5?f.p.evo[route]:-1
+  if(perfect){f.perfect++;if(f.id)f.ep=Math.min(10,f.ep+1)}
+  if(f.combo===3&&!f.id)f.ep=Math.min(10,f.ep+.5)
+  if(special&&!ultimate)f.used[route]++
+  const boost=f.p.stance&&f.lv>=40
+  let dmg=counter?(perfect?12:8):m.power+(wall?6:0)
+  dmg*=1+f.p.stat[special?6:1]*(special?.015:.012)
+  if(f.combo>1)dmg*=1+.04*f.p.talent[0]
+  if(a?.rank>=2)dmg*=1.05
+  if(boost)dmg*=special?1.23:.93
+  if(f.form)dmg*=1.22
+  if(f.id?g.ice>0:f.hp<f.h.hp*.3)dmg*=1.08
+  if(f.p.stat[9]&&this.random()<f.p.stat[9]*.01)dmg*=1.25
+  if(evo===2&&special)dmg*=reason==='break'?1.6:1.13
+  if(f.combo>3)dmg*=Math.max(.44,1-(f.combo-3)*.115)
+  const points=Math.min(g.hp,Math.max(1,Math.round(dmg*(1-.01*g.p.stat[3]))))
+  for(const x of [f,g])if(!x.form)x.spark=Math.min(100,x.spark+(x===f?points*.34+(perfect?12:0)+(special?6:0)+(wall&&!x.id?8:0):points*.43)*(1+.05*x.p.talent[4]))
+  g.region=style==='sweep'||style==='cut'?'leg':key==='quick'||style==='upper'?'head':'body'
+  g.jump=g.crouch=g.modTime=0
+  g.hp-=points;g.flash=.11;f.hits++;f.damage+=points
+  this.lose(1-i);g.attack=null;g.blocking=false;g.latch=0;g.dashTime=0;g.input=null
+  g.stun=special?.5:reason==='break'?.62:counter?.54:reason==='interrupt'?.34:key==='heavy'?.39:.28
+  g.vx=f.dir*(counter?4.7:m.push*10)
+  const effect=m?.effect
+  if(style==='upper'||effect==='air'||special&&evo===1){
+   g.airMax=g.air=evo===1?.91:.67;g.stun=g.air+.04
+  }
+  if(effect==='down'||style==='throw'||a?.link?.index===8){g.knock=.82;g.stun=.83;g.air=0}
+  if(effect==='slow')g.slow=3
+  if(effect==='decoy')f.decoy=2
+  if(effect==='retreat'||style==='knee'&&f.id&&special)f.vx=-f.dir*11.6
+  if(effect==='ice'||f.id&&special&&(route===0||route===1||evo===0)){g.ice=(style==='shard'?.97:.77)+.12*f.p.talent[3];g.stun=Math.max(g.stun,g.ice)}
+  if(effect==='fire'||!f.id&&special&&(route===2||evo===0)){g.scorch=3+f.p.talent[3];g.burnClock=.65}
+  if(wall)g.vx=-f.dir*5
+  if(special){
+   if(!ultimate&&(this.practice<0||this.practice>=10)&&f.combo===3)this.open(i,route,3)
+  }else if(counter)this.open(i,1,1)
+  else if(!a.dirty&&a.link){
+   if(a.link.index<8)this.open(i,route,a.link.index+1)
+   else {f.link=null;f.streak=0;this.notice(i,'8 × KOMBO')}
+  }else if(!a.dirty&&reason==='break')this.open(i,2,1)
+  else if(!a.dirty&&starts.includes(a.variant)&&f.lv>=gates[starts.indexOf(a.variant)+3])this.open(i,starts.indexOf(a.variant)+3,1)
+  else if(!a.dirty&&key==='quick')this.open(i,0,1)
+  else if(a.dirty)this.lose(i,'PRERANO')
+  else this.lose(i)
+  if(f.combo>=3&&a?.rank>=4&&a.link.index===2&&f.link){f.link.next='quick';f.link.index=4;f.ep=Math.min(10,f.ep+1)}
+  this.freeze=special?.196:key==='heavy'?.096:counter?.106:.061
+  this.emit('hit',i,{points,key,reason,perfect,special,style,wall,name:m?.name,combo:f.combo})
+  if(this.practice>=0&&((special&&this.practice<10)||this.practice===11&&a?.link?.index===8||!f.hp||!g.hp))this.practiceWait=2.1
+ }
+ strike(i){
+  const f=this.f[i],g=this.f[1-i],a=f.attack,r=g.attack
+  if(!a||a.resolved||a.t+1e-6<a.wind)return
+  const evade=g.decoy>0||g.wake>0||g.evade>0&&(g.dash*g.dir<0||a.move.style==='shard')||g.jump>.1&&['sweep','cut'].includes(a.move.style)||g.crouch>.08&&a.key==='quick'&&!a.move.style
+  if(evade){g.ep=Math.min(10,g.ep+g.p.talent[2]*.5);g.decoy=0;this.notice(1-i,'IZMAK')}
+  if(this.distance>a.move.reach||evade){a.resolved=true;a.duration+=.21;this.lose(i,'PROMAŠAJ');this.emit('miss',i,a.key);return}
+  if(a.move.style==='shard'&&g.blocking&&a.variant!=='ultimate'){
+   a.resolved=true;this.lose(i);this.emit('clash',i);this.freeze=.06;return
+  }
+  const defense=g.blocking?'block':r&&!r.resolved?r.key:null
+  if(!defense){this.land(i,a.key,'hit');return}
+  if(defense===a.key){
+   // Equally committed attacks clash without trading life. A late mirror loses on timing.
+   if(r.wind-r.t>.11){this.land(i,a.key,'hit');return}
+   for(const side of this.f){side.attack=null;side.vx=-side.dir*4;side.lock=.215;side.input=null}
+   this.lose(0);this.lose(1);this.emit('clash',i);this.freeze=.075;return
+  }
+  const win=beats[a.key]===defense?i:1-i
+  const key=win===i?a.key:defense
+  this.land(win,key,({block:'counter',quick:'interrupt',heavy:'break'})[key])
+ }
+ tick(dt){
+  if(this.done)return
+  if(this.freeze>0){this.freeze-=dt;return}
+  if(this.practice>=0){
+   if(this.practiceWait>0){
+    this.practiceWait-=dt
+    if(this.practiceWait<=0){this.setPractice(this.practice);return}
+    this.cmd[1].guard=false
+    for(const f of this.f){f.input=null;f.latch=0}
+    for(let i=0;i<2;i++){this.act(i,dt);this.f[i].x=clamp(this.f[i].x,-4.9,4.9)}
+    return
+   }
+   this.drill(dt)
+  }else{this.time=Math.max(0,this.time-dt);this.aiStep(dt)}
+  this.act(0,dt);this.act(1,dt)
+  const [a,b]=this.f
+  a.x=clamp(a.x,-4.9,3.22);b.x=clamp(b.x,-3.22,4.9)
+  if(this.distance<1.68){const mid=(b.x+a.x)*.5;a.x=mid-.84;b.x=mid+.84}
+  if(a.hp*b.hp>0)this.strike(0)
+  if(a.hp*b.hp>0)this.strike(1)
+  if(this.practice>=0){if(a.hp*b.hp===0&&!this.practiceWait)this.practiceWait=1.2;return}
+  if(!this.time||!a.hp||!b.hp){
+   this.done=true;const diff=a.hp/a.h.hp-b.hp/b.h.hp
+   this.winner=Math.abs(diff)<.0001?-1:diff>0?0:1
+   for(const f of this.f){f.attack=null;f.walk=0;f.blocking=false;f.run=0}
+   this.emit('end',this.winner)
+  }
+ }
+}

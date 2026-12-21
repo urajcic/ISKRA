@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#080912">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ISKRA • Dvoboj</title>
+<link rel="icon" href="art/iskra.svg">
+<link rel="preload" as="image" href="art/duel.webp">
+<link rel="preload" as="image" href="art/grad.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 010 8m3-11a10 10 0 010 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 116 0c0 2-3 2.5-3 4.5m0 3.2v.1"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol id="shrink" viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/></symbol>
+<symbol id="crossIcon" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="5" stroke-linecap="butt" d="M7.5 4v16m9-16v16"/></symbol>
+<symbol id="player" viewBox="0 0 24 24"><path d="M6.5 5.5h11c2 0 3 2 3.5 4l1 7q-.5 4-4.5 1l-2.5-3H9l-2.5 3q-4 3-4.5-1l1-7q.5-4 3.5-4zM6 10.5h4M8 8.5v4m7-1h.2m2-2h.2"/></symbol>
+<symbol id="bot" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M12 7V3h2M8 12v2m8-2v2M1 12v3m22-3v3"/></symbol>
+<symbol id="fire" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M14 0c2 7-4 9 0 12 3-1 4-4 4-5 9 11 0 16-4 16 3-4 0-5-2-8 0 3-5 4-2 8-7-1-10-10-4-15q-.5 4 1.8 4C6 7 13 4 14 0z"/></symbol>
+<symbol id="ice" viewBox="0 0 24 24"><path d="M12 1v22M2.5 6.5l19 11m0-11-19 11M9 3l3 3 3-3M9 21l3-3 3 3M3 10.3l4-1.2L6 5m15 5.3-4-1.2L18 5M3 13.7l4 1.2L6 19m15-5.3-4 1.2 1 4.1"/></symbol>
+<symbol id="swords" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M2 1l6 2 14 15-1.6 1.6L6 5l14 16-2 1L3 8zm28 0-6 2-8 9 4 4 9-8zM12 16l-3 3 4 4 3-3zm3 10 11-11 2 2-11 11zm-11-9 2-2 11 11-2 2zm-.5 13.5-2-2 6-6 2 2zm25 0 2-2-6-6-2 2z"/></symbol>
+<symbol id="guard" viewBox="0 0 32 32"><path d="M16 2l12 5v8c-1 8-6 12-12 15C10 27 5 23 4 15V7z" stroke-width="2.8"/><path fill="currentColor" stroke="none" d="M16 7l8 3v5c-.5 5-4 8-8 10z"/></symbol>
+<symbol id="punch" viewBox="0 0 32 32"><g transform="rotate(25 16 16)" fill="currentColor" stroke="none"><path d="M4 14V8q2-4 5-1v7zm6.5 0V5q2-4 5-1v10zm6.5 0V5q2-4 5-1v10zm6.5 0V8q2-4 5-1v11l-5 9H10l-6-6v-5h13c0 5-3 4-6 4v2h4q4-1 4-6h4.5zM10 28h13v3H10z"/></g></symbol>
+<symbol id="smash" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M17 1l-1 7 12-5-8 9 11 2-11 3 9 9-12-5-1 10-5-8-9 6 6-11-8-1 9-5-4-9 8 6z"/><path d="M12 13l8 5m-6 2 5-9" stroke="#151320" stroke-width="2.7"/></symbol>
+<symbol id="bolt" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M18 1h10L17 13h10L5 32l8-15H5z"/></symbol>
+<symbol id="forward" viewBox="0 0 32 32"><path d="M3 16h24M16 5l11 11-11 11" stroke-width="3.5"/></symbol>
+<symbol id="backward" viewBox="0 0 32 32"><path d="M29 16H5M16 5L5 16l11 11" stroke-width="3.5"/></symbol>
+<symbol id="move" viewBox="0 0 32 32"><path d="M12 8l-9 8 9 8m8-16 9 8-9 8" stroke-width="3"/></symbol>
+<symbol id="retry" viewBox="0 0 24 24"><path d="M4 10a8 8 0 118 10q-5 0-7-4M4 4v6h6"/></symbol>
+</defs></svg>
+<main id="app" data-hero="0" data-screen="pick">
+  <section id="picker" aria-label="Izbor heroja">
+    <div id="art"><div class="painting wolf"></div><div class="painting bird"></div></div>
+    <div class="veil"></div>
+    <canvas id="motes"></canvas>
+    <header>
+      <div class="logo"><img src="art/iskra.svg" alt="">ISKRA</div>
+      <h1 class="caption">Izaberi heroja</h1>
+      <nav><button class="tool audio" aria-label="Zvuk"></button><button class="tool" id="how" aria-label="Kako se igra"><svg><use href="#help"/></svg></button><button class="tool screen" aria-label="Ceo ekran"></button></nav>
+    </header>
+    <button class="pick" data-index="0" aria-label="Izaberi Vuka">
+      <span class="identity"><span class="role"></span><strong>Vuk</strong><span class="power"><svg><use href="#fire"/></svg>Vatrene pesnice</span></span>
+    </button>
+    <button class="pick" data-index="1" aria-label="Izaberi Gavrana">
+      <span class="identity"><span class="role"></span><strong>Gavran</strong><span class="power"><svg><use href="#ice"/></svg>Ledena sečiva</span></span>
+    </button>
+    <div id="versus" aria-hidden="true">
+      <svg viewBox="0 0 160 132"><path fill="#070912" d="M6 75L134 5l-13 13 38-8-24 17 14 3-18 19 27-12-21 22 16 11-30 10 24 3-57 25 6 2-50 15 12-16-34 13 5-12-27 5 17-13-14-3 17-10-21 1 28-15z"/>
+      <path fill="currentColor" d="M17 36l27-7-4 54 37-62 26-6-55 89-23 7-3-61-3 9zm129-16-9 18-29 7-5 8 27 8-2 13-28 24-48 10 11-21 29-5 13-10-29-9 20-30z"/>
+      <path d="M2 106l35-8m33-65 70-14M38 110l99-23m-79-2 95-23" stroke="#080915" stroke-width="2"/></svg>
+    </div>
+    <div class="launch"><button class="primary" id="start"><svg><use href="#swords"/></svg>U borbu</button></div>
+    <div id="extras"><button id="learn"><svg><use href="#bolt"/></svg>Trening</button><button id="career"><svg><use href="#player"/></svg>Moj heroj<i hidden></i></button></div>
+  </section>
+  <section id="match" hidden aria-label="Dvoboj">
+    <div id="sky"></div><canvas id="view"></canvas><canvas id="fx"></canvas><div id="shade"></div>
+    <div id="hud">
+      <div id="side0" class="hp"><div class="portrait"></div><div class="barblock"><div class="titleline"><strong></strong><small>TI</small><b></b></div><div class="life"><i></i><em></em></div><div class="fuel"><div class="energy"><i></i></div><span class="units"></span><div class="spark"><i></i></div></div></div></div>
+      <div id="timer">90</div>
+      <div id="side1" class="hp"><div class="portrait"></div><div class="barblock"><div class="titleline"><strong></strong><small>CPU</small><b></b></div><div class="life"><i></i><em></em></div><div class="fuel"><div class="energy"><i></i></div><span class="units"></span><div class="spark"><i></i></div></div></div></div>
+    </div>
+    <button id="pauseBtn" class="tool" aria-label="Pauza"><svg><use href="#pause"/></svg></button>
+    <div id="controls">
+      <div id="pad" aria-label="Kretanje"><div class="rail"><svg><use href="#move"/></svg><div id="stick"></div></div></div>
+      <div id="actions">
+        <button id="block" aria-label="Blok"><svg><use href="#guard"/></svg><span>Blok</span></button>
+        <button id="quick" aria-label="Brzi napad"><svg><use href="#punch"/></svg><span>Brzi</span></button>
+        <button id="heavy" aria-label="Jaki napad"><svg><use href="#smash"/></svg><span>Jaki</span></button>
+      </div>
+    </div>
+    <div id="powers" hidden><button id="burst">Oslobodi se</button><button id="form">Forma</button><button id="ultimate">Ultimate</button></div><div id="coach" hidden></div>
+    <div id="finisher" hidden><div></div><strong></strong></div>
+    <div id="announcement" hidden><strong></strong><span></span></div>
+  </section>
+  <section id="roster" hidden aria-label="Moj heroj">
+     <div class="rosterTop"><button class="tool" id="exitHero" aria-label="Nazad"><svg><use href="#backward"/></svg></button>
+       <div class="rosterHead"><div id="heroName"></div><div id="heroXP"></div><div class="meter"><i></i></div></div>
+       <div id="record"></div>
+     </div>
+     <div id="branches" class="levels"><button>Tehnike</button><button>Atributi</button><button>Talenti</button></div>
+     <div id="details"></div>
+    </section>
+  <div id="overlay" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+      <div class="trim"></div><button class="tool" id="close" aria-label="Zatvori"><svg><use href="#crossIcon"/></svg></button>
+      <h2 id="dialogTitle">Kako se igra</h2>
+      <div id="stats" hidden></div><div id="bonus" hidden></div>
+      <div id="tabs" class="levels"><button id="basics">Pravila</button><button id="combos">Kombo trening</button></div>
+      <div id="moves" hidden></div>
+      <div id="guide"></div>
+      <div class="settings"><div class="levels" role="group" aria-label="Težina"><button>Početnik</button><button>Lako</button><button>Srednje</button><button>Teško</button><button>Majstor</button></div><button class="tool audio" aria-label="Zvuk"></button><button class="tool screen" aria-label="Ceo ekran"></button></div>
+      <footer><button class="secondary" id="back">Izbor heroja</button><button class="primary" id="proceed">Nastavi</button></footer>
+      <a id="offline" href="Iskra.html" download="Iskra.html">Sačuvaj igru za igranje bez interneta</a>
+    </section>
+  </div>
+</main>
+<script type="module" src="game/main.js"></script>
+</body></html>
