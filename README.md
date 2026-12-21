@@ -6,11 +6,15 @@ Igra za jednog igrača u Three.js, sa dva originalna borca na krovu Novog Beogra
 
 `dist` je statički sajt. Pokreni `python3 -m http.server 8080 --directory dist` ili otvori `dist/Iskra.html` za igranje bez mreže. Na početnom ekranu izaberi borca. Uputstvo i pet težina nalaze se pod znakom pitanja. Prenosivu verziju možeš preuzeti i iz tog menija.
 
-## V4 · Karte i specijal
+## V5 i V6 · Špil i borba
 
-U duelu i slobodnom treningu menja se samo upotrebljena karta. Brzi rotira šut, direkt i metlu. Jaki rotira plamen ili ledeno koplje, bacanje, kroše i okret. Blok rotira gard od 1,12 s, kontru sa 4 dodatna poena štete i štit od 1,55 s. Drži za dužu odbranu. Posle 1,12 s držanja trošiš 1,3 EP u sekundi. Usmereni napad i označeni nastavak serije imaju prednost nad kartom.
+U meniju **Moj heroj → Špil** vidiš 12 karata svog heroja, njihove cene i efekte. U borbi tri dugmeta menjaju karte nezavisno. Broj na karti pokazuje cenu u EP. Iznad nje je najava naredne karte i njene osnovne cene. Usmereni napad, punjenje ili označeni nastavak serije imaju prednost. Vođene vežbe koriste fiksne komande.
 
-Od prvog nivoa dodirni Specijal ili pritisni Q kad se napuni Iskra i borac je spreman. Vuk koristi Solarni prasak, Gavran Ledenu kometu. U slobodnom treningu punjenje je automatsko. Na početnoj udaljenosti koristi projektil ili priđi pre udarca.
+- Počni sa distance. Preskoči niski projektil, čučni ispod visokog. Na treningu dodiruj **Rival** za mirovanje, brzi napad, niski ili visoki projektil.
+- Pokušaj iz blizine da pogodiš Metlom. Dodirni tirkizno označeni Jaki za lansiranje, zatim Brzi dok je protivnik u vazduhu. Ako Gavran zaledi protivnika u blizini, može da razbije led jakim udarcem. Svaki od ovih nastavaka košta 2 EP u duelu.
+- Gard traje 1,12 s, Kontra vraća 4 dodatna poena štete, Štit traje 1,55 s. Četvrta odbrana Vuku daje 12% Iskre, a Gavranu 2 EP pri uspešnoj kontri. Posle 1,12 s držanja blok troši 1,3 EP u sekundi.
+- Kada primaš udarce, za 50% Iskre možeš prekinuti seriju. Na 100% dodirni Specijal ili pritisni Q za Solarni prasak ili Ledenu kometu. Slobodni trening automatski vraća Iskru.
+- CPU prati kategorije poslednjih osam poteza u jednom meču. Na višim težinama češće odgovara na navike, ali može i da pogreši.
 
 ## Kontrole
 
@@ -31,7 +35,7 @@ Brzi prekida jaki, jaki probija blok, blok vraća kontru na brzi. Blok postavlje
 
 ## Energija i komboi
 
-Počinješ sa 10 EP. Blok troši jedan poen, brzi dva, jaki tri, punjeni udarac četiri. Nastavak košta jedan poen, završni specijal četiri. Duže držanje garda troši energiju. Po sekundi se vraća 2 EP u mirovanju, 1,5 u hodu i 0,5 u napadu.
+Počinješ sa 10 EP. Karte koštaju od 1 do 4 EP. Usmereni brzi troši 2, usmereni jaki 3, punjeni udarac 4. Nastavak košta jedan poen, završni specijal četiri. Duže držanje garda troši energiju. Po sekundi se vraća 2 EP u mirovanju, 1,5 u hodu i 0,5 u napadu.
 
 Sačekaj pogodak, prati osvetljenu komandu i traku vremena. Vuk počinje sa Brzi, Brzi, Jaki, a Gavran sa Brzi, Jaki, Brzi. Posle trećeg pogotka brzo povuci napred da vratiš 1 EP, pa poveži Brzi, Jaki, Brzi, Brzi i Jaki. Ako nemaš dovoljno energije, prekini ili sačekaj obnovu. Uspešan blok brzog udarca ili proboj garda nude drugačije nastavke.
 
@@ -45,12 +49,12 @@ Završen duel daje 25 XP, pobeda još 50, do pet pariranja po 5, do pet specijal
 
 Sedam dodatnih tehnika otključava se na nivoima 3, 5, 8, 12, 16, 25 i 30. Rang pojedine serije raste posle 20, 50, 100 i 200 uspešnih primena u duelima. Posle 100 možeš direktno da nastaviš prvi kombo bez iskoraka. Posle 200 izaberi dodatnu elementarnu štetu, lansiranje ili jači proboj.
 
-Iskra se puni razmenom pogodaka i pariranjem. Pun merač možeš potrošiti na oslobađanje tokom protivničke serije. Od nivoa 20 možeš izabrati formu na 12 sekundi, od 50 završni napad. Na nivou 40 u profilu je dostupan drugi stav koji pojačava specijale na račun običnih napada.
+Iskra se puni razmenom pogodaka i pariranjem. Polovinu merača možeš potrošiti na oslobađanje tokom protivničke serije. Od nivoa 20 možeš izabrati formu na 12 sekundi, od 50 završni napad. Na nivou 40 u profilu je dostupan drugi stav koji pojačava specijale na račun običnih napada.
 
 ## Razvoj
 
 - `dist/game/rules.js` vodi duel u koracima od 1/120 s, a `dist/game/progress.js` računa nivoe i nagrade.
 - `dist/game/gestures.js` upravlja dodirima. `armor.js` i `arena.js` pokreću 3D modele i scenu.
-- Licenca i izvor četiri animacije su u `dist/ANIMATIONS.txt`. Podaci su već uključeni. Za obnovu koristi `node scripts/retarget.mjs putanja/do/GLB` nad raspakovanim CC0 izdanjem v1.0.
-- Posle `npm ci` pokreni `node scripts/verify.mjs`, `node scripts/career.mjs`, `node scripts/cards.mjs` i `node scripts/balance.mjs`. Poslednja provera upoređuje tri programirane strategije kroz po 120 duela na srednjoj težini. Strategija sa preciznim tajmingom vidi stanje borbe. Ovi rezultati ne procenjuju uspeh ljudskih igrača.
+- Licenca i izvor deset animacija su u `dist/ANIMATIONS.txt`. Podaci su već uključeni. Za obnovu koristi `node scripts/retarget.mjs putanja/do/GLB` nad raspakovanim CC0 izdanjem v1.0.
+- Posle `npm ci` pokreni `node scripts/verify.mjs`, `node scripts/career.mjs`, `node scripts/cards.mjs`, `node scripts/combat.mjs` i `node scripts/balance.mjs`. Poslednja provera upoređuje tri programirane strategije kroz po 120 duela na srednjoj težini. Strategija sa preciznim tajmingom vidi stanje borbe. Ovi rezultati ne procenjuju uspeh ljudskih igrača.
 - Posle svake izmene obnovi lokalno izdanje komandom `node scripts/portable.mjs`.

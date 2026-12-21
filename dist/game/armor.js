@@ -6,7 +6,7 @@ const {sin,cos,hypot,atan2,sqrt,PI}=Math
 const black=0x0b0b17,under=0x171a2c,rubber=0x262941,steel=0x7985a5,bright=0xe0ebff
 import motion from './motion.js'
 const mat=new T.ShaderMaterial({
- uniforms:{flash:{value:0}},
+ uniforms:{flash:{value:0},charge:{value:0},accent:{value:new T.Color(0xff6316)}},
  vertexShader:`
  attribute vec3 ink;
  attribute vec3 bary;
@@ -24,7 +24,8 @@ const mat=new T.ShaderMaterial({
  fragmentShader:`
  varying vec3 tint,N,b,crease,v;
  varying float emitLight;
- uniform float flash;
+ uniform float flash,charge;
+ uniform vec3 accent;
  void main(){
    vec3 n=normalize(N),eye=normalize(v);
    vec3 light=normalize(vec3(-.45,.79,.45));
@@ -48,6 +49,8 @@ const mat=new T.ShaderMaterial({
    c+=highlight*(.14+.52*max(0.,top))*vec3(1.,.88,.72);
    c=mix(c,vec3(.026,.024,.074),inkLine*.91);
    c=mix(c,tint,emitLight);
+   c+=accent*charge*(.18+rim*rim+.35*emitLight);
+   c+=vec3(.22,.3,.4)*pow(max(0.,dot(n,normalize(vec3(.91,.32,-.16)))),8.);
    gl_FragColor=vec4(mix(c,vec3(1.,.92,.77),flash),1.);
  }`
 })
@@ -131,7 +134,7 @@ export class Warrior {
   this.id=id;const wolf=!id
   const paint=wolf?0xd62319:0x2542ce,dark=wolf?0x7c0c18:0x1d216f,hi=wolf?0xff4825:0x476dff
   const light=wolf?0xffa213:0x12d9ff,core=wolf?0xfffb87:0xbfffff
-  this.mat=mat.clone()
+  this.mat=mat.clone();this.mat.uniforms.accent.value.setHex(light)
   const add=(p,draw)=>{const a=new Piece();draw(a);return a.mesh(p,this.mat)}
   this.root=joint(scene);this.body=joint(this.root);this.torso=joint(this.body)
   // Breastplate with reinforced floating abdominal bands.
@@ -154,6 +157,19 @@ export class Warrior {
     m.plate(hi,[[.03,.57,z],[.155,.53,z],[.27,.621,z*.5],[.12,.688,z*.76]],z,.047)
    }
    m.loft(wolf?paint:under,[[.644,.197,.196],[.698,.235,.237],[.77,.194,.188,.034]],10)
+  })
+  // Raised collar and a segmented spine that follows the chest rather than the hips.
+  add(this.torso,m=>{
+   for(const s of [-1,1]){
+    const z=s*(wolf?.252:.228)
+    m.plate(dark,[[-.14,.55],[-.33,.63],[-.27,.81],[-.06,.71]],z,.052)
+    m.plate(steel,[[-.29,.74],[-.27,.81],[-.06,.71]],z*1.13,.024)
+    for(let k=0;k<3;k++){
+     const y=.3+k*.098
+     m.plate(under,[[-.16,y],[-.32,y+.056],[-.39,y+.18],[-.18,y+.111]],z*.79,.06)
+     m.plate(k===2?core:light,[[-.25,y+.059],[-.332,y+.105],[-.267,y+.089]],z*.96,.014,true)
+    }
+   }
   })
   this.head=joint(this.body,.105,.935,0);this.head.scale.setScalar(1.033)
   add(this.head,m=>{
@@ -297,6 +313,10 @@ export class Warrior {
      m.plate(steel,[[-.011,y+.037],[.163,y],[.089,y-.009]],s*(.269-k*.015),.015)
     }
    })
+   add(pieces.boot,m=>{
+    m.loft([under,steel,black],[[-.105,.233,.139,.085],[-.091,.25,.155,.09],[-.074,.25,.155,.09],[-.053,.235,.152,.086]],10)
+    m.plate(light,[[-.12,.005],[.125,-.012],[.19,.021],[.008,.012]],s*.151,.012,true)
+   })
    this.limbs.push(pieces)
   }
  }
@@ -304,20 +324,32 @@ export class Warrior {
   const a=f.attack,wolf=!f.id,kind=a?.move.style,style=kind==='spin'||kind==='sweep'?'kick':kind
   const flight=Math.max(0,4*(f.jump/.69)*(1-f.jump/.69))
   const squat=Math.min(1,Math.max(0,Math.sin(PI*f.crouch/.59)*1.65))
-  const topple=f.knock?smooth(Math.min((.82-f.knock)*4.2,f.knock*3.1)):0
+  const topple=f.knock?smooth(Math.min((.82-f.knock)*5.8,f.knock*7)):0
+  const onFloor=topple>0?(f.knock>.48?sample('recoil',2+19*clamp((.82-f.knock)/.34)):sample('rise',44*(1-f.knock/.48))):null
   const progress=a?clamp(a.t/a.wind):0,returning=a?smooth((a.t-a.wind)/a.move.back):0
-  const contact=smooth((progress-.37)/.63)*(1-returning)
+  const casting=a?.variant==='special'
+  const contact=smooth(casting?(progress-.74)/.26:(progress-.37)/.63)*(1-returning)
   const coil=sin(PI*progress)
   const knee=style==='knee'?contact:0,kick=style==='kick'?contact:0
   const ram=style==='ram'?contact:0,raise=style==='upper'?contact:0
   const leap=f.air>0?4*(f.air/f.airMax)*(1-f.air/f.airMax):0
-  this.root.position.y=.53*flight+f.airMax*.84*leap
+  this.root.position.y=.84*flight+f.airMax*.84*leap
   this.root.rotation.z=f.dir*(.18*leap-.055*flight)
   this.root.scale.x=f.dir;this.root.position.x=f.x
   const breath=sin(4.75*time+f.id)*(f.ice>0?0:1),run=clamp(Math.abs(f.run)),step=f.stepPhase
   const stunned=f.stun>0,guard=f.blocking
   const down=stunned?clamp(f.stun*4):0,ko=finish&&!won?smooth(finish*1.65):0,victory=won?smooth(finish*1.4):0
   let hx=-.053+breath*.027,hy=.956+.021*breath-.056*run*Math.abs(cos(step)),tilt=-.103+.021*breath
+  const stride=run>.01?sample('walk',((step/(2*PI)%1+1)%1)*38):null
+  const tuck=flight?sample('jump',74*clamp(1-f.jump/.69)):null
+  const recoil=f.impact>0&&!topple?sample(f.reaction,(1-clamp(f.impact/.39))*(motion[f.reaction].length-1)):null
+  const hitBlend=clamp(f.impact*6)*(1-ko)
+  const idle=!a&&!stunned&&!guard&&!finish?(1-run)*(1-flight)*(1-squat):0
+  // A low boxing guard for Vuk and a longer, bladed lead for Gavran.
+  hy+=idle*(wolf?-.047:.019)+.031*idle*sin(time*(wolf?5:7))
+  hx+=idle*(wolf?.046:-.055)+idle*.049*sin(time*3.6)
+  tilt-=idle*(wolf?.12:-.075)
+  if(stride)hy+=run*(stride[0][1]-.91)*.8
   let load=0,punch=0,which=0,heavy=false,tracking=0,track=null,turn=0
   if(a&&!['knee','kick','ram','upper','shard','cut','throw','elbow'].includes(style)){
    heavy=a.key==='heavy'
@@ -344,6 +376,7 @@ export class Warrior {
     tilt-=.34*ram+.26*coil;hx+=.37*ram-.12*coil;hy-=.16*ram+.12*coil
    }else if(style==='shard'){
     tilt+=.155*coil-.18*contact;hx+=.1*contact
+    if(casting){hy-=coil*(wolf?.23:.08);hx-=.15*coil;tilt+=.14*coil}
    }else if(style==='cut'){
     hy-=.17*contact+.07*coil;tilt-=.31*contact;hx+=.19*contact
    }else if(style==='knee'||style==='kick'){
@@ -362,17 +395,26 @@ export class Warrior {
   if(guard){hy-=.093;tilt=-.19;hx-=.052}
   if(f.dashTime>.43){hy-=.111;tilt-=.225*Math.sign(f.dash*f.dir)}
   hx-=.157*down;hy-=down*(f.region==='leg'?.29:.088);tilt+=down*(f.region==='body'?-.29:.46)
-  if(topple){hx=mix(hx,-.22,topple);hy=mix(hy,.237,topple);tilt=mix(tilt,1.63,topple)}
+  if(recoil){
+   tilt+=clamp((recoil[0][0]-recoil[1][0])*2,-.22,.24)*hitBlend
+   hx-=.09*hitBlend
+  }
+  if(onFloor){
+   const [pelvis,neck]=onFloor
+   hx=mix(hx,-.18,topple);hy=mix(hy,Math.max(.229,pelvis[1]*1.04),topple)
+   tilt=mix(tilt,clamp(atan2(pelvis[0]-neck[0],neck[1]-pelvis[1]),-.36,1.61),topple)
+  }
   const fall=ko?sample('collapse',clamp(finish*54,0,62)):null
   if(fall){
    const root=fall[0],neck=fall[1]
    hx=mix(hx,root[0]*1.13,ko);hy=mix(hy,root[1]*1.1+.124*ko,ko)
    tilt=mix(tilt,atan2(root[0]-neck[0],neck[1]-root[1]),ko)
   }
-  hy+=.042*victory;tilt+=.179*victory
+  hy+=.042*victory;tilt+=(wolf?.21:.075)*victory
+  this.mat.uniforms.charge.value=casting?clamp(coil+.4*contact):f.form?.42:victory*.54
   this.mat.uniforms.flash.value=finish?0:clamp(f.flash*6+(f.form?.103+.075*sin(13*time):0))
   this.body.position.set(hx,hy,0);this.body.rotation.z=tilt
-  const yaw=mix(-.54,clamp(turn,-.98,.95),tracking)+raise*1.22+ram*.86+kick*.84-knee*.38+(style==='cut'?contact*1.24:0)
+  const yaw=idle*(wolf?.19:-.27)+victory*.9+mix(-.54,clamp(turn,-.98,.95),tracking)+raise*1.22+ram*.86+kick*.84-knee*.38+(style==='cut'?contact*1.24:0)
   this.torso.rotation.y=yaw+(kind==='spin'?PI*2*smooth(progress):0)+(kind==='elbow'?contact*1.27:0)
   this.head.rotation.set(.052,-.311+sin(time*2)*.03,-tilt*.57+(guard?-.18:0)+down*(f.region==='head'?.52:.13)+ko*.78)
   this.tail.forEach((p,j)=>{p.rotation.z=-(j===0?ko*1.34:0)+.12*sin(time*7-j*.9)+.056*cos(time*5-j*.73)+(j===0?.164-run*.31:-.053)})
@@ -382,6 +424,13 @@ export class Warrior {
    const advance=tracking*clamp(track?track[leg+2][0]-(j?-.26:.07):0,-.125,.09)
    let footX=front*(.47+(wolf?0:.032)+.243*run*sin(step))+advance
    let footY=.107+run*.18*Math.max(0,front*cos(step))
+   if(stride){
+    footX=mix(footX,front*.36+.62*(stride[leg+2][0]-stride[0][0]),.72*run)
+    footY=mix(footY,Math.max(.107,stride[leg+2][1]),run*.81)
+   }
+   // The rear foot pivots with the hip, and the knee chambers before extension.
+   if(j)footX+=punch*(heavy?.22:.09)+load*.06
+   else if(style==='kick'){footY+=coil*(1-kick)*.42;footX-=coil*.19}
    if(track)footY+=tracking*clamp((track[leg+2][1]-.105)*.97,0,.102)
    if(fall){footX=mix(footX,fall[leg+2][0]*1.09,ko);footY=mix(footY,Math.max(.106,fall[leg+2][1]*1.15),ko)}
    if(j===0){
@@ -392,22 +441,29 @@ export class Warrior {
     footX+=.53*kick+.571*knee+.29*ram+.215*raise
     footY+=.048*(kick+knee+raise)
    }
-   if(topple){footX=mix(footX,j?.61:.82,topple);footY=mix(footY,.141,topple)}
-   footY+=flight*(j?.407:.177);footX+=flight*(j?.12:.175)
+   if(onFloor){
+    footX=mix(footX,hx+onFloor[leg+2][0]-onFloor[0][0],topple)
+    footY=mix(footY,Math.max(.114,onFloor[leg+2][1]),topple)
+   }
+   if(tuck){footY+=flight*(1-kick)*(tuck[leg+2][1]-.046);footX+=flight*(.18+tuck[leg+2][0])}
    footY+=leap*(j?.31:.16)
    footX+=leap*(j?.17:.32)
    const az=s*.167,bz=s*.24
-   const hipX=hx+front*.091
+   const hipX=hx+front*(.091-.122*punch-.076*raise)
+   const span=hypot(footX-hipX,footY-hy)
+   if(span>1.10&&!fall){footX=hipX+(footX-hipX)*1.10/span;footY=hy+(footY-hy)*1.10/span}
    let [kx,ky]=bend(hipX,hy,footX,footY,.545,.554,1)
    if(j===0){kx=mix(kx,hx+.588,knee);ky=mix(ky,hy+.196,knee)}
    if(fall){kx=mix(kx,fall[leg+1][0]*1.1,ko);ky=mix(ky,fall[leg+1][1]*1.05+.064,ko)}
    link(L.thigh,hipX,hy,az,kx,ky,bz,.55)
    link(L.shin,kx,ky,bz,footX,footY,bz,.55)
-   L.boot.position.set(footX,footY,bz);L.boot.rotation.y=-.09-s*.181
+   L.boot.position.set(footX,footY,bz);L.boot.rotation.y=-.09-s*.181+(j?.7*punch+.96*kick:0)
    L.boot.rotation.z=ko*1.18-(j?.172:.035)*punch+(j?0:.64*kick-.89*knee)
    const sx=hx+s*.342*sin(yaw)*cos(tilt)-.577*sin(tilt),sy=hy+.577*cos(tilt)+s*.342*sin(yaw)*sin(tilt),sz=s*.342*cos(yaw)
    let tx=j?.422:.879,ty=j?1.498:1.42,tz=s*.206
    tx+=breath*.043+sin(step)*run*.084*s;ty+=breath*.037-run*.072
+   tx+=idle*(wolf?(j?-.065:-.21):(j?-.18:.17))
+   ty+=idle*(wolf?(j?.2:.21):(j?-.29:.046))
    if(guard){tx=j?.441:.539;ty=j?1.64:1.78;tz=s*.151}
    let pole=[sx+.037,sy-.51,sz+s*.226]
    if(track){
@@ -435,7 +491,11 @@ export class Warrior {
    }
    if(style==='shard'){
     tx=mix(tx,j?.37:.57,coil);ty=mix(ty,j?1.89:1.238,coil)
-    tx=mix(tx,j?1.146:1.23,contact);ty=mix(ty,j?1.48:1.34,contact)
+    if(casting){
+     tx=mix(tx,wolf?.38:(j?-.59:.76),coil)
+     ty=mix(ty,wolf?(j?1.49:1.06):(j?2.07:1.87),coil)
+    }
+    tx=mix(tx,j?1.146:1.23,contact);ty=mix(ty,(j?1.48:1.34)+(a.move.height==='high'?.27:a.move.height==='low'?-.46:0),contact)
    }
    if(style==='cut'){
     tx=mix(tx,j?1.276:.16,contact);ty=mix(ty,j?.96:1.41,contact)
@@ -452,13 +512,20 @@ export class Warrior {
    }
    tx-=down*.65;ty-=down*.266
    if(f.lv>=40&&f.p.stance&&!a&&!guard){tx+=j?-.12:.17;ty+=j?.26:-.25}
-   if(topple){tx=mix(tx,j?-.762:-.16,topple);ty=mix(ty,.18,topple)}
+   if(recoil||onFloor){
+    const track=onFloor||recoil,influence=onFloor?topple:hitBlend*.63
+    tx=mix(tx,hx+track[arm+3][0]-track[0][0],influence)
+    ty=mix(ty,Math.max(.14,track[arm+3][1]),influence)
+    tz=mix(tz,track[arm+3][2],influence)
+   }
    if(fall){
     const armEnd=fall[arm+3]
     tx=mix(tx,armEnd[0]*1.08,ko);ty=mix(ty,armEnd[1]+.14,ko);tz=mix(tz,armEnd[2],ko)
     pole=pole.map((v,k)=>mix(v,fall[arm+1][k]+(k===1?.1:0),ko))
    }
-   tx-=victory*(wolf?(j?.786:.483):(j?.39:.68));ty+=victory*(wolf?(j?-.496:1.063):(j?.42:.31))
+   tx=mix(tx,wolf?(j?.18:.31):(j?-.95:.94),victory)
+   ty=mix(ty,wolf?(j?1.25:2.58):(1.9+.11*sin(finish*5)),victory)
+   tz=mix(tz,s*.45,victory)
    const shoulder=new T.Vector3(sx,sy,sz),wrist=new T.Vector3(tx,ty,tz)
    const axis=wrist.clone().sub(shoulder)
    const reach=clamp(axis.length(),.194,.919)

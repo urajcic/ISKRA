@@ -444,3 +444,39 @@ header{align-items:center}
 @keyframes pulsePower{to{filter:brightness(1.65);transform:scale(1.045)}}
 @media(max-aspect-ratio:1/1){#powers{top:16%;left:3vw}#powers button{font-size:clamp(14px,4.2vw,21px)}#controls{--size:15.6vw}#pad{width:calc(2.5 * var(--size))}}
 @media(max-width:360px){#actions button{font-size:12px}}
+
+#deck{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}
+#deck section{position:relative;inset:auto;height:auto;--suit:#7eeaff}
+#deck .quick{--suit:var(--gold)}
+#deck .heavy{--suit:#ff7856}
+#deck h3,#deck article div{display:flex;align-items:center;gap:.42em;font:800 21px/1 var(--thick);margin:0 0 8px;text-transform:uppercase}
+#deck h3,#deck svg{color:var(--suit)}
+#deck svg{width:1.15em;height:1.15em}
+#deck article{padding:12px;background:linear-gradient(100deg,#252941,#15182c);margin-bottom:7px;border-left:3px solid var(--suit)}
+#deck small{margin-left:auto;color:#95ebff;font-size:.74em}
+#deck p{font-size:14px;line-height:1.29;color:#d5d8ec;margin:0}
+#actions button{overflow:visible}
+#actions button em{position:absolute;bottom:calc(100% + .52em);width:106%;display:flex;align-items:center;justify-content:center;gap:.22em;padding:.35em 0;background:#090d21ed;color:#fff;font:800 clamp(11px,calc(var(--size)*.158),18px)/1 var(--thick);letter-spacing:0;clip-path:polygon(7% 0,100% 0,93% 100%,0 100%)}
+#actions button em b{color:#87eaff;font-weight:800}
+#actions button.follow{outline:3px solid #59ffdc;outline-offset:2px;box-shadow:0 0 24px #54ffdcaa}
+#coach strong{color:#64ffda;font-size:.93em}
+#spar{position:absolute;right:var(--right);top:21%;font:800 clamp(14px,3.7vh,22px) var(--thick);padding:.51em .83em;background:#0b1027e8;color:white;border-bottom:3px solid #67e6ff;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%)}
+@media(max-aspect-ratio:1/1){
+ #spar{top:calc(16% + 49px);left:3vw;right:auto}
+ #coach{bottom:calc(12vh + 23vw + env(safe-area-inset-bottom))}
+}
+@media(max-width:670px){
+ #deck{grid-template-columns:1fr}
+ #deck article{display:grid;grid-template-columns:38% 1fr;gap:8px;padding:10px}
+ #deck article div{font-size:16px;margin:0}
+ #deck p{font-size:13px}
+ #branches button{font-size:14px}
+}
+@media(max-width:360px){#actions button em{font-size:10px}}
+
+#controls,#powers,#spar,#pauseBtn,#hud{transition:opacity .14s}
+#match.cinematic :is(#controls,#powers,#spar,#coach){opacity:0;pointer-events:none}
+#match.cinematic #controls *{pointer-events:none}
+#match.cinematic :is(#hud,#pauseBtn){opacity:.29}
+#actions button em{pointer-events:none}
+#match.cinematic #pauseBtn{left:auto;right:var(--right);transform:none;opacity:.48}

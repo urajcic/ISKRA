@@ -1,5 +1,7 @@
-# ISKRA V4
+# ISKRA · V5 i V6
 
-Originalna verzija V3 je u GitHub commitu e977719. V4 dodaje veći razmak, rotaciju komandi u duelu i slobodnom treningu, let projektila, duži gard, specijal od prvog nivoa i prevlačenje sa dugmeta za napad. Vođeni trening zadržava fiksne komande. Napredak je lokalni za svaki pregledač.
+Polazna verzija je V4 (472ee01). V5 proširuje špilove, reakcije, ponašanje CPU-a, nastavke i trening. V6 zadržava originalne modele i dodaje detalje oklopa, šest CC0 animacija, promene garda i prenosa težine, tragove, scensku kameru i specijale. Podaci o napretku ostaju u pregledaču.
 
-Testovi pokrivaju oba heroja. Pre daljeg podešavanja vremena i balansa proveriti igru na fizičkim telefonima. Rezultati simuliranih strategija nisu statistika stvarnih igrača.
+Provere obuhvataju 20 vođenih tehnika, duge serije oba heroja, rotaciju i cenu karata, kontre, prekid serije, smrznutog i podignutog protivnika, izbegavanje projektila, sparing i trajanje specijala. U pregledu su provereni špil i meč u okviru 390 × 844 i slobodan trening sa specijalom u okviru 844 × 390.
+
+Na srednjoj težini programirana strategija sa uvidom u stanje duela dobila je 112 od 120 mečeva. Nasumični unos dobio je 0, ponavljanje brzog napada 2. Test ne meri reakcije igrača na fizičkom telefonu. Nisu testirane brzina rada na Androidu i igra sa dva stvarna palca.

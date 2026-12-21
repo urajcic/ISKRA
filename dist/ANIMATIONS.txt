@@ -2,5 +2,5 @@ Source: https://github.com/Kinemiq/free-game-animations/releases/tag/v1.0
 KinemIQ Free Animations CC0 GLB. Motion from the Universal Animation Library by Quaternius.
 Retargeted, cleaned up and exported by KinemIQ.
 CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
-Adapted for Iskra: jab, cross, hook, backwards fall.
+Adapted for Iskra: jab, cross, hook, backwards fall, head and chest hits, knockback, rising, walking and airborne tuck.
 Original fighter models, move logic, additional poses, sound design and effects for Iskra.

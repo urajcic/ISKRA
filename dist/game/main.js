@@ -99,6 +99,7 @@ function refresh(reset=false){
   const info=f.form?Math.ceil(f.form)+' s':Math.floor(f.ep)+' EP'
   if(b.units.textContent!==info)b.units.textContent=info
  }
+ match.classList.toggle('cinematic',battle.f.some(x=>x.attack?.variant==='special'&&x.attack.t<x.attack.wind))
  const f=battle.f[0],full=f.spark>=100&&!f.form,escape=f.stun>0||f.knock>0||f.ice>0
  $('#powers').hidden=!battle.cards||phase==='outro'
  const power=$('#special')
@@ -108,16 +109,23 @@ function refresh(reset=false){
  const label=full?(ready?'Specijal!':'Sačekaj'):'Specijal '+Math.floor(f.spark)+'%'
  if(power.lastElementChild.textContent!==label)power.lastElementChild.textContent=label
  $('#burst').classList.toggle('standby',!escape)
- $('#burst').hidden=!escape||!full;$('#form').hidden=!full||escape||f.lv<20;$('#ultimate').hidden=!full||escape||f.lv<50
+ $('#spar').hidden=battle.practice!==10
+ const drillName=['Miruje','Brzi','Niski hitac','Visoki hitac'][battle.spar]
+ if($('#spar').textContent!=='Rival · '+drillName)$('#spar').textContent='Rival · '+drillName
+ $('#burst').hidden=!escape||f.spark<50||!!f.form;$('#form').hidden=!full||escape||f.lv<20;$('#ultimate').hidden=!full||escape||f.lv<50
  for(const key of ['quick','block','heavy']){
-  const b=$('#'+key),cost=battle.cost(0,key,f.link?.next===key?f.link:null,key==='heavy'&&b.classList.contains('charging')?'charge':'')
-  const [label,glyph]=battle.card(0,key)
-  const role=words[key],name=f.link?.next===key?'Kombo':label
-  if(b.dataset.move!==name||reset){
-   b.dataset.move=name
-   b.innerHTML=icon(name==='Kombo'?symbols[key]:glyph)+'<span>'+role+'</span>'+(battle.cards?'<small>'+name+'</small>':'')
-   b.setAttribute('aria-label',role+(battle.cards?' · '+name:''))
+  const b=$('#'+key),variant=battle.variant(0,key,key==='heavy'&&b.classList.contains('charging'))
+  const cost=battle.cost(0,key,f.link?.next===key?f.link:null,variant)
+  const [label,glyph]=battle.card(0,key),[next,,,price]=battle.card(0,key,1)
+  const follow=f.follow?.key===key
+  const role=words[key],name=follow?({volley:'Let',lift:'Uspon',shatter:'Lom'})[variant]:f.link?.next===key?'Kombo':variant==='charge'?'Snaga':variant==='throw'?'Bacanje':variants[variant]||label
+  const token=name+next+cost+follow
+  if(b.dataset.move!==token||reset){
+   b.dataset.move=token
+   b.innerHTML=icon(follow?'bolt':name!==label?symbols[key]:glyph)+'<span>'+role+'</span>'+(battle.cards?'<small>'+name+'</small><em>› '+next+' <b>'+price+'</b></em>':'')
+   b.setAttribute('aria-label',role+(battle.cards?' · '+name+' · '+cost+' EP · zatim '+next:''))
   }
+  b.classList.toggle('follow',follow)
   if(b.dataset.ep!==String(cost))b.dataset.ep=String(cost)
   b.classList.toggle('dry',f.ep+1e-6<cost)
  }
@@ -143,15 +151,17 @@ function resetInput(){
  all('#actions button').forEach(b=>b.classList.remove('pressed','charging'))
 }
 const guide=[
- ['kickIcon','Tri karte','Posle poteza menja se samo iskorišćena karta. Jaki počinje magijom, zatim slede bacanje izbliza, kroše i okret. Brzi menja šut, direkt i metlu. U vođenoj vežbi komande su fiksne.'],
+ ['bolt','Čitaj pogodak','Kad se pojavi tirkizna komanda, dodirni je za 2 EP. Metla otvara lansiranje, zatim Brzi udara u vazduhu. Jaki lomi led. Savršena odbrana usporava vreme.'],
+ ['move','Izbegni magiju','Preskoči niski plamen, čučni ispod visokog koplja. U slobodnom treningu dodirni Rival da menjaš napad.'],
+ ['kickIcon','Tri karte','Posle upotrebe menja se jedna karta. Iznad nje vidiš sledeći potez i njegovu cenu. Pogledaj svih 12 u Moj heroj → Špil. Vođene vežbe koriste fiksne komande.'],
  ['punch','Brzi prekida jaki','Prekini protivnikov zamah. Sačekaj pogodak pre sledeće komande.'],
  ['smash','Jaki probija blok','Kad vidiš štit, razbij gard. Posle promašaja ostaješ otvoren za kontru.'],
  ['guard','Blok zaustavlja brzi','Gard traje 1,12 s, Kontra vraća 4 štete više, a Štit traje 1,55 s. Drži za dužu odbranu. Posle kontre možeš da povučeš prst preko štita.'],
  ['move','Kretanje po celom ekranu','Povuci levo ili desno i zadrži za hod. Brzo prevuci za iskorak, čak i preko dugmeta.'],
- ['bolt','Energija','Plava traka ima 10 EP. Blok košta 1, brzi 2, jaki 3, nastavak 1, kraj serije 4. Odmori za bržu obnovu. Dugi gard troši energiju.'],
+ ['bolt','Energija','Plava traka ima 10 EP. Cena karte je 1–4 EP. Nastavak košta 1, kraj serije 4. Odmori za bržu obnovu. Dugi gard troši energiju.'],
  ['move','Skok i čučanj','Prevuci gore ili dole i odmah udari. Iskorak + udarac takođe menja tehniku. Povuci dok tek započinješ zamah za varku.'],
  ['smash','Bacanje i punjenje','Drži blok pa dodirni Jaki za bacanje izbliza. Drži Jaki pola sekunde pa pusti za snažan udarac.'],
- ['fire','Iskra','Pogoci i primljeni udarci pune specijal od prvog nivoa. Na 100% dodirni Specijal. Umesto napada možeš se osloboditi iz serije, aktivirati formu (nivo 20) ili završni napad (50).'],
+ ['fire','Iskra','Pogoci i primljeni udarci pune specijal od prvog nivoa. Na 100% dodirni Specijal. Za 50% prekini seriju dok primaš udarce. Sa 100% možeš aktivirati formu (nivo 20) ili završni napad (50).'],
  ['bolt','Kombo','Prati osvetljenu komandu. Za osam udaraca prati prvi kombo, pa brzo povuci napred da vratiš 1 EP. Prerani potez prekida niz.']
 ]
 const variants={inQ:'→ Brzi',outQ:'← Brzi',upQ:'↑ Brzi',downQ:'↓ Brzi',inH:'→ Jaki',upH:'↑ Jaki',downH:'↓ Jaki'}
@@ -170,19 +180,20 @@ function coach(){
  const first=art?.seq[0],guided=!busy&&!l&&!completed&&idx===0&&variants[first]
  const armed=guided&&f.modTime>0&&first.startsWith(f.modifier),button=guided&&(first.endsWith('H')?'JAKI':'BRZI')
  const cue=guided?(armed?'✓ SADA '+button:first.startsWith('up')?'POVUCI '+button+' ↑':first.startsWith('down')?'POVUCI '+button+' ↓':(first.startsWith('out')?'←':'→')+' PA '+button):''
- const note=completed?(practice===11?'USPEŠNO · 8 × KOMBO':'USPEŠNO!'):f.noticeTime&&(!l||f.notice.includes('EP'))?f.notice:busy?'SAČEKAJ POGODAK':l?art.name:cue|| (f.modTime>0&&['up','down'].includes(f.modifier)?(f.modifier==='up'?'SKOK ✓':'ČUČANJ ✓')+' · UDARI':'')|| (practice===1?'BLOKIRAJ BRZI NAPAD':practice===2?'PROBIJ ŠTIT':art?.name||'Slobodan trening')
- const show=!!(practice>=0&&practice!==10||l||f.noticeTime>0||f.modTime>0&&['up','down'].includes(f.modifier))
- const token=[show,route,idx,note,!!l,hero,!!busy].join('|')
+ const option=f.follow
+ const note=option&&!l?'NASTAVAK · 2 EP':completed?(practice===11?'USPEŠNO · 8 × KOMBO':'USPEŠNO!'):f.noticeTime&&(!l||f.notice.includes('EP'))?f.notice:busy?'SAČEKAJ POGODAK':l?art.name:cue|| (f.modTime>0&&['up','down'].includes(f.modifier)?(f.modifier==='up'?'SKOK ✓':'ČUČANJ ✓')+' · UDARI':'')|| (practice===1?'BLOKIRAJ BRZI NAPAD':practice===2?'PROBIJ ŠTIT':art?.name||'Slobodan trening')
+ const show=!!(option||practice>=0&&practice!==10||l||f.noticeTime>0||f.modTime>0&&['up','down'].includes(f.modifier))
+ const token=[option?.title,show,route,idx,note,!!l,hero,!!busy].join('|')
  if(hintKey!==token){
   hintKey=token;tip.hidden=!show
-  all('#actions button').forEach(b=>b.classList.toggle('cue',l?.next===b.id||guided&&words[b.id].toUpperCase()===button))
+  all('#actions button').forEach(b=>b.classList.toggle('cue',l?.next===b.id||!!guided&&words[b.id].toUpperCase()===button))
   $('#pad').classList.toggle('cue',l?.next==='in'||l?.next==='out')
   if(show){
    tip.className=completed?'passed':f.noticeTime&&!l?'warning':''
-   tip.innerHTML='<b>'+note+'</b>'+(art&&!(completed&&practice===11)?'<div>'+sequence(extra?{seq:art.seq.slice(idx,idx+3)}:art,extra?0:idx)+'</div>':'')+(l?'<i></i>':'')
+   tip.innerHTML='<b>'+note+'</b>'+(art&&!(completed&&practice===11)?'<div>'+sequence(extra?{seq:art.seq.slice(idx,idx+3)}:art,extra?0:idx)+'</div>':'')+(option?'<strong>'+option.title+' · '+words[option.key]+'</strong>':'')+(l||option?'<i></i>':'')
   }
  }
- if(l)tip.style.setProperty('--time',l.life/l.max)
+ if(l||option){const timer=l||option;tip.style.setProperty('--time',timer.life/timer.max)}
 }
 function tabs(moves){
  $('#guide').hidden=moves;$('#moves').hidden=!moves
@@ -245,12 +256,12 @@ function tick(ms){
   gestures.check(ms)
   carry+=dt
   while(carry>=1/120&&!battle.done){
-   if(battle.freeze<=0)clock+=1/120
+   if(battle.freeze<=0)clock+=(battle.slowMo>0?.36:1)/120
    battle.tick(1/120);carry-=1/120
   }
  }else if(phase==='outro'){
   outro+=dt;clock+=.3*dt
-  if(outro>=1.58)dialog('end')
+  if(outro>=2.14)dialog('end')
  }
  refresh();arena.draw(dt,clock,outro)
 }
@@ -274,12 +285,17 @@ function axis(x){
 }
 const pad=$('#pad')
 let touchGuard=false
+function sparring(){
+ if(battle.practice!==10)return
+ battle.spar=(battle.spar+1)%4;battle.drillClock=1.3
+ battle.cmd[1].walk=0
+}
 const gestures=new Swipes({
  walk:axis,dash:sign=>battle.dash(0,sign),
  press:(key,down)=>$('#'+key)?.classList.toggle('pressed',down),
  vertical:sign=>battle.vertical(0,sign),
  flick:(sign,key)=>{if(battle.vertical(0,sign))battle.queue(0,key)},charge:on=>$('#heavy').classList.toggle('charging',on),
- tap:(key,ms)=>{if(key==='pause')pause();else if(['special','form','burst','ultimate'].includes(key))battle.power(0,key);else battle.queue(0,key,key==='heavy'&&ms>=445)},
+ tap:(key,ms)=>{if(key==='spar')sparring();else if(key==='pause')pause();else if(['special','form','burst','ultimate'].includes(key))battle.power(0,key);else battle.queue(0,key,key==='heavy'&&ms>=445)},
  hold:(v,cancel)=>{
   touchGuard=v
   if(battle){
@@ -308,7 +324,7 @@ match.onlostpointercapture=match.onpointercancel=e=>gestures.up(e.pointerId,e.cl
 match.addEventListener('click',e=>{
  if(e.detail!==0||phase!=='fight')return
  const key=e.target.closest('button')?.id
- if(key==='pauseBtn')pause()
+ if(key==='spar')sparring();else if(key==='pauseBtn')pause()
  else if(['special','form','burst','ultimate'].includes(key))battle.power(0,key);else if(key)battle.queue(0,key)
 })
 const keys={Space:'block',KeyJ:'quick',KeyK:'heavy'}
@@ -364,9 +380,18 @@ function showHero(keep=false){
  const stat=branch===1,key=stat?'stat':'talent',free=spare(p,key)
  all('#branches button').forEach((b,i)=>{
   b.setAttribute('aria-pressed',i===branch)
-  const pts=i?spare(p,i===1?'stat':'talent'):0
-  b.textContent=['Tehnike','Atributi','Talenti'][i]+(pts?' +'+pts:'')
+  const pts=i===3?0:i?spare(p,i===1?'stat':'talent'):0
+  b.textContent=['Tehnike','Atributi','Talenti','Špil'][i]+(pts?' +'+pts:'')
  })
+ if(branch===3){
+  const deck=new Duel(hero)
+  pane.innerHTML='<div class="introLine"><p><b>12 karata</b> · Svaka grupa se vrti zasebno. Posle četvrte vraća se prva.</p></div><div id="deck">'+['block','quick','heavy'].map(key=>
+   '<section class="'+key+'"><h3>'+icon(symbols[key])+words[key]+'</h3>'+Array.from({length:4},(_,j)=>{
+    const [name,glyph,,price,desc]=deck.card(0,key,j)
+    return '<article><div>'+icon(glyph)+'<b>'+name+'</b><small>'+price+' EP</small></div><p>'+desc+'</p></article>'
+   }).join('')+'</section>').join('')+'</div>'
+  pane.scrollTop=0;return
+ }
  const summary=stat?'Dva poena po nivou. Svaki atribut ima 12 stepeni.':'Jedan poen na svaka tri nivoa. Izaberi kako želiš da se boriš.'
  const special='<div class="powersList">'+names[hero].map((n,i)=>{
   const lock=[20,40,50][i]>lv
