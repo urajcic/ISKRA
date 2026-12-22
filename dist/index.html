@@ -71,14 +71,14 @@
     </div>
     <button id="pauseBtn" class="tool" aria-label="Pauza"><svg><use href="#pause"/></svg></button>
     <div id="controls">
-      <div id="pad" aria-label="Kretanje"><div id="magic" hidden></div><div class="rail"><svg><use href="#move"/></svg><div id="stick"></div></div></div>
+      <div id="pad" aria-label="Kretanje"><button id="magic" aria-label="Promeni magiju" hidden></button><div class="rail"><svg><use href="#move"/></svg><div id="stick"></div></div></div>
       <div id="actions">
         <button id="block" data-shortcut="3" aria-keyshortcuts="3" aria-label="Blok"><svg><use href="#guard"/></svg><span>Blok</span></button>
         <button id="quick" data-shortcut="1" aria-keyshortcuts="1" aria-label="Brzi napad"><svg><use href="#punch"/></svg><span>Brzi</span></button>
         <button id="heavy" data-shortcut="2" aria-keyshortcuts="2" aria-label="Jaki napad"><svg><use href="#smash"/></svg><span>Jaki</span></button>
       </div>
     </div>
-    <div id="powers" hidden><button id="special" data-shortcut="0" aria-keyshortcuts="0"><svg><use href="#bolt"/></svg><span></span></button><button id="burst">Oslobodi se</button><button id="form">Forma</button><button id="ultimate">Ultimate</button></div><button id="spar" hidden></button><div id="coach" hidden></div>
+    <div id="powers" hidden><button id="special" data-shortcut="0" aria-keyshortcuts="0"><svg><use href="#bolt"/></svg><span></span></button><button id="swapSuper" aria-label="Promeni specijal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 5v6h-6M4 19v-6h6M20 11a8 8 0 0 0-15-3m-1 5a8 8 0 0 0 15 3"/></svg></button><button id="burst">Oslobodi se</button><button id="form">Forma</button><button id="ultimate">Ultimate</button></div><button id="spar" hidden></button><div id="coach" hidden></div>
     <div id="finisher" hidden><div></div><strong></strong></div>
     <div id="announcement" hidden><strong></strong><span></span></div>
   </section>
@@ -96,6 +96,7 @@
       <h2 id="dialogTitle">Kako se igra</h2>
       <div id="stats" hidden></div><div id="bonus" hidden></div>
       <div id="tabs" class="levels"><button id="basics">Pravila</button><button id="combos">Kombo trening</button></div>
+      <button id="shuffle" aria-pressed="false"><span>Nasumičan raspored karata</span><b>Isključeno</b></button>
       <div id="moves" hidden></div>
       <div id="guide"></div>
       <div class="settings"><div class="levels" role="group" aria-label="Težina"><button>Početnik</button><button>Lako</button><button>Srednje</button><button>Teško</button><button>Majstor</button></div><button class="tool audio" aria-label="Zvuk"></button><button class="tool screen" aria-label="Ceo ekran"></button></div>

@@ -78,6 +78,24 @@ const bindings={
  Digit0:'special',Numpad0:'special',KeyQ:'special',
  KeyE:'form',KeyR:'ultimate',KeyF:'burst'
 }
+for(let n=4;n<=9;n++)bindings['Digit'+n]=bindings['Numpad'+n]=n<7?'spell'+(n-4):'special'+(n-7)
+// Num Lock off may report navigation keys. Keep the normal arrows independent.
+const navigation=['Insert','End','ArrowDown','PageDown','ArrowLeft','Clear','ArrowRight','Home','ArrowUp','PageUp']
+export function physicalKey({code='',key='',location,keyCode}){
+ if(/^Numpad[0-9]$/.test(code))return code
+ if(location===3||code.startsWith('Numpad')){
+  const n=navigation.indexOf(key)
+  if(n>=0)return 'Numpad'+n
+  if(/^[0-9]$/.test(key))return 'Numpad'+key
+ }
+ if(keyCode>=96&&keyCode<=105)return 'Numpad'+(keyCode-96)
+ if(!code||code==='Unidentified'){
+  if(/^[0-9]$/.test(key))return 'Digit'+key
+  if(/^[a-z]$/i.test(key))return 'Key'+key.toUpperCase()
+  return key
+ }
+ return code
+}
 export class FightKeys{
  constructor(io){this.io=io;this.pressed=new Set();this.held=new Map();this.axis=0}
  down(code,at,repeat=false){
@@ -97,7 +115,9 @@ export class FightKeys{
    io.press(action,true)
    if(action==='block')io.guard(true)
    if(action!=='heavy')io.queue(action)
-  }else io.power(action)
+  }else if(action.startsWith('spell'))io.spell(Number(action.at(-1)))
+  else if(action.startsWith('special')&&action!=='special')io.special(Number(action.at(-1)))
+  else io.power(action)
   return true
  }
  check(at){

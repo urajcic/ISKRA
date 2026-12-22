@@ -99,7 +99,8 @@ export class Arena{
     if(arg.variant==='special'){this.shake=.21;this.white=.22}
     if(hard)this.dustAt(g.x,f.dir)
     this.label(target.x-target.dir*.73,1.99,'−'+arg.points,'#fff',.55)
-    if(arg.special){this.cine=.84;this.blast={x:target.x,age:0,dir:f.dir,id:f.id}}
+    if(arg.special){this.cine=.84;this.blast={x:target.x,age:0,dir:f.dir,id:f.id,kind:arg.kind}}
+    if(arg.stagger)this.label(target.x,2.44,'OMAMLJEN','#ffe164',.94,'stagger'+i)
     const feedback=arg.perfect?'PARIRANJE!':arg.wall?'UZ ZID!':({break:'PROBOJ!',counter:'KONTRA!',interrupt:'PREKID!'})[arg.reason]
     if(feedback)this.label(f.x,2.5,feedback,col,.61,'chain'+i)
     else if(arg.combo>=2)this.label(f.x,2.52,arg.combo+'× KOMBO','#ffdd32',.52,'chain'+i)
@@ -129,20 +130,21 @@ export class Arena{
   this.H=this.H?Math.max(mix(this.H,target,Math.min(1,dt*8)),target*.94):target
   // Close on the caster, then restore the full lane before the shot becomes live.
   const progress=caster?clamp(caster.attack.t/caster.attack.wind):0
-  this.spot=Math.sin(PI*progress)**2
+  const cinematic=caster?.attack.move.kind
+  this.spot=Math.sin(PI*clamp(progress/(cinematic===1?.73:1)))**2
   this.punch*=Math.exp(-dt*7)
   const visible=mix(this.H*(1-this.punch*(tall?.46:1)),Math.max(3.68,2.67*h/w),this.spot)
   const focus=caster?mix(this.mid,caster.x+.37*caster.dir,this.spot):this.mid
   const z=visible/2/Math.tan(PI*37/360),lift=mix(visible*(tall?.136:.225),1.2,this.spot),cy=lift+visible*(.17-.29*this.spot)
   this.u=h/visible
-  cam.position.set(focus+(caster?.dir||0)*this.spot*z*.23+this.shake*(random()-.5),cy+this.shake*(random()-.5),z)
+  cam.position.set(focus+(caster?.dir||0)*this.spot*z*(cinematic===2?-.31:.23)+this.shake*(random()-.5),cy+this.shake*(random()-.5),z)
   cam.lookAt(focus,lift,0);cam.updateMatrixWorld()
   this.sky.style.transform='translateX('+(-this.mid*.36)+'%)'
-  this.platform(time)
   for(let i=0;i<2;i++){
    const f=d.f[i]
    this.models[f.id].pose(f,time,finish,d.winner===i||d.winner===-1)
   }
+  this.platform(time)
   this.renderer.render(this.scene,cam)
   this.effects(dt,time)
  }
@@ -194,6 +196,19 @@ export class Arena{
    g.save();g.translate(x,y);g.scale(1,.19)
    glow(g,0,0,u*1.22,'#0a0a20');g.fillStyle='#0c0b2299';g.beginPath();g.ellipse(0,0,u*.914,u*.56,0,0,2*PI);g.fill()
    g.restore()
+   // Project each sole, so contact shadows follow the planted foot through kicks.
+   for(const leg of this.models[f.id].limbs){
+    const boot=leg.boot.getWorldPosition(vector),lift=boot.y
+    const [bx,by]=this.point(boot.x,0,boot.z)
+    g.save();g.translate(bx,by);g.scale(1,.23);g.globalAlpha=.94*clamp(1.28-lift*2)
+    glow(g,0,0,u*.41,'#030311');g.restore()
+   }
+   const a=f.attack
+   if(a?.shot!=null&&!a.resolved){
+    const [px,py]=this.point(a.shot,0)
+    g.save();g.translate(px,py);g.scale(1,.22);g.globalCompositeOperation='lighter'
+    g.globalAlpha=a.move.height==='low'?.65:.24;glow(g,0,0,u*1.29,f.h.color);g.restore()
+   }
    if(f.streak===2||f.burst>0||f.form>0){
     if(f.form){
      g.save();g.translate(x,y)
@@ -274,6 +289,18 @@ export class Arena{
   }
   for(const f of this.d.f){
    const a=f.attack,dir=f.dir,[x,y]=this.point(f.x,1.49,.08)
+   if(f.dizzy>0&&!f.knock){
+    const head=this.models[f.id].head.getWorldPosition(vector)
+    const [cx,cy]=this.point(head.x,head.y+.39,head.z)
+    g.save();g.translate(cx,cy);g.globalAlpha=clamp(f.dizzy*6)
+    g.strokeStyle='#ffeb8890';g.lineWidth=1.3
+    g.beginPath();g.ellipse(0,0,u*.39,u*.092,-.09,0,PI*2);g.stroke()
+    for(let j=0;j<3;j++){
+     const r=t*9+j*2*PI/3,dx=cos(r)*u*.39,dy=sin(r)*u*.095
+     glow(g,dx,dy,u*.11,'#ffb225');streak(g,dx,dy,dx+u*.04,dy-u*.11,u*.055,'#fff8b6')
+    }
+    g.restore()
+   }
    if(f.charge){
     const hand=this.models[f.id].limbs[1].hand.getWorldPosition(vector)
     const [cx,cy]=this.point(hand.x,hand.y,hand.z)
@@ -296,6 +323,15 @@ export class Arena{
    }
    if(f.blocking){
     g.save();g.translate(x+dir*u*.54,y);g.scale(.49*dir,1)
+    if(f.wave){
+     g.globalCompositeOperation='lighter'
+     for(let j=0;j<14;j++){
+      const p=PI*2*j/14+t*4,r=u*(.86-.32*f.wave)
+      glow(g,r*cos(p),r*sin(p),u*.17*f.wave,j%3?f.h.color:f.h.light)
+     }
+     g.beginPath();g.arc(0,0,u*.86,-PI/2,PI*(f.wave*2-.5));g.lineWidth=u*.066
+     g.strokeStyle=f.wave===1?'white':f.h.color;g.stroke()
+    }
     g.beginPath();g.arc(0,0,u*.697,0,2*PI);g.fillStyle='#69eaff33';g.fill();g.lineWidth=3;g.strokeStyle='#acfaff';g.stroke()
     g.beginPath();g.arc(0,0,u*.776,-1.18,1.18);g.strokeStyle='#51d6ff';g.stroke();g.restore()
    }
@@ -325,6 +361,49 @@ export class Arena{
    }
    if(!a)continue
    const style=a.move.style
+   if(a.variant==='special'&&!a.resolved&&a.move.kind===1){
+    const p=clamp((a.t/a.wind-.38)/.62),energy=sin(PI*p)
+    const boot=this.models[f.id].limbs[0].boot.getWorldPosition(vector)
+    const [kx,ky]=this.point(boot.x,boot.y,boot.z)
+    g.save();g.globalCompositeOperation='lighter';g.globalAlpha=energy
+    glow(g,kx,ky,.73*u,f.h.color)
+    for(let j=0;j<20;j++){
+     const spread=(j-10)/10,len=(1.1+1.4*cos(spread))*u*energy
+     streak(g,x,y+spread*.72*u,x-dir*len,y+spread*u*1.21,u*.042,j%4?f.h.color:f.h.light)
+    }
+    for(let j=0;j<4;j++){
+     g.beginPath();g.ellipse(kx,ky,u*(.59+j*.086),u*(.32+j*.08),dir*(p-.5)*1.85,p*4+j*.2,p*4+j*.2+PI*1.41)
+     g.lineWidth=.027*u;g.strokeStyle=j%2?f.h.light:f.h.color;g.stroke()
+    }
+    g.restore()
+   }
+   if(style==='storm'&&!a.resolved){
+    const p=clamp(a.t/a.wind),drop=a.delay==null?0:1-a.delay/.46
+    const [tx,ty]=this.point(a.target,.04)
+    g.save();g.globalCompositeOperation='lighter';g.globalAlpha=clamp(p*2)
+    for(let j=0;j<3;j++){
+     const radius=u*(1.08-.18*j+.06*sin(t*10))
+     g.strokeStyle=j===1?f.h.light:f.h.color;g.lineWidth=u*.034
+     g.beginPath();g.ellipse(tx,ty,radius,.21*radius,0,0,PI*2);g.stroke()
+    }
+    if(!drop){
+     const [cx,cy]=this.point(f.x,2.32)
+     glow(g,cx,cy,u*.72,f.h.color)
+     for(let j=0;j<22;j++){
+      const phase=(p*2+j*.373)%1,theta=j*7+phase*5
+      const xx=cx+cos(theta)*u*(1.18-phase),yy=cy+u*(1.9-phase*2.4)
+      streak(g,xx,yy,xx+u*.08*sin(theta),yy+u*.52,u*.038,j%3?f.h.color:f.h.light)
+     }
+    }else for(let j=0;j<11;j++){
+     const offset=(j-5)/5,k=clamp(drop*(1+.14*Math.abs(offset)))
+     const xx=tx+offset*u*.97+dir*(k-1)*u*1.8,yy=mix(-u,ty-u*(j===5?1:.06),k*k)
+     const size=j===5?.32:.08+j%3*.04
+     streak(g,xx,yy,xx-dir*u*.92,yy-u*2.76,u*size,f.h.color)
+     streak(g,xx,yy,xx-dir*u*.43,yy-u*1.29,u*size*.49,f.h.light)
+     glow(g,xx,yy,u*size*1.85,f.h.color)
+    }
+    g.restore()
+   }
    if(style==='shard'&&!a.resolved){
     const q=clamp(a.t/a.wind),superMove=a.variant==='special'
     const shotY=a.move.height==='high'?1.78:.64
@@ -347,7 +426,26 @@ export class Arena{
      const y0=sin(k*23+t*14)*u*.19
      streak(g,0,y0,-u*(.77+(k%5)*.28),y0*1.52,u*.063,k%2?f.h.color:f.h.light)
     }
-    if(f.id){
+    if(a.move.wave){
+     const pressure=a.shot==null?q:1
+     g.save();g.globalCompositeOperation='lighter'
+     for(let j=0;j<12;j++){
+      const phase=j/12,base=-u*phase*1.84,peak=u*(.91-phase*.9)*pressure
+      const rise=peak*(.85+.22*sin(j*9+t*19))
+      streak(g,base,u*.53,base+u*.4,-rise,u*.19,f.h.color)
+      streak(g,base,u*.49,base+u*.24,-rise*.71,u*.08,f.h.light)
+     }
+     g.beginPath();g.arc(0,0,u*.69,-1.29,1.22);g.strokeStyle=f.h.light;g.lineWidth=.064*u;g.stroke()
+     g.restore()
+    }else if(a.move.spell===2){
+     for(let j=0;j<6;j++){
+      const x0=-u*.19*j
+      streak(g,x0,u*.52,x0+u*.27,-u*(.35+.3*sin(j*8+t*21)),u*.19,f.h.color)
+      streak(g,x0,u*.46,x0+u*.23,-u*.32,u*.064,f.h.light)
+     }
+    }else if(a.move.spell===1){
+     for(let j=-1;j<2;j++)streak(g,0,u*j*.16,.62*u,u*j*.16,.086*u,f.h.light)
+    }else if(f.id){
      for(let j=-1;j<=1;j++)streak(g,-u*.17,j*u*.18,u*(j?.41:.67),j*u*.18,u*.111,'#ceffff')
     }else{
      g.fillStyle='#ff861b';g.beginPath();g.arc(0,0,.26*u,0,PI*2);g.fill()
@@ -411,7 +509,13 @@ export class Arena{
    g.strokeStyle=v.id?'#8cffff':'#ffe269';g.lineWidth=u*(1-p)*.053
    g.beginPath();g.ellipse(0,u,2.4*q*u,.43*u*q,0,0,PI*2);g.stroke()
    g.globalCompositeOperation='lighter'
-   if(v.id===0){
+   if(v.kind===2){
+    for(let j=-6;j<=6;j++){
+     const dx=j*.23*u*q
+     streak(g,dx,u*1.23,dx*1.67,-u*q*(3.01-Math.abs(j)*.33),u*.19,v.id?'#338aff':'#ff6225')
+     streak(g,dx,u*1.24,dx*1.38,-u*q*(1.9-Math.abs(j)*.32),u*.065,v.id?'#baffff':'#fff5aa')
+    }
+   }else if(v.id===0){
     glow(g,0,0,u*(.49+q),'#ff5116')
     for(let j=-1;j<=1;j++){
      const y0=u*(j*.27+.61),dx=u*(q*1.87+.34)

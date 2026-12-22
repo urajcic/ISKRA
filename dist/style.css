@@ -500,3 +500,34 @@ header{align-items:center}
 }
 .keyboard #actions button:not(.charging):before{position:absolute;left:4%;top:4%}
 @media(pointer:fine){.keyboard #actions #block{order:1}}
+
+#shuffle{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;padding:.51em .75em;background:#171e38;color:#edefff;border:1px solid #48506b;text-align:left;font:700 clamp(15px,2.4vh,22px)/1.2 var(--thick)}
+#shuffle b{color:#a5bfd3}
+#shuffle[aria-pressed=true]{border-color:#63ffd3}
+#shuffle[aria-pressed=true] b{color:#63ffd3}
+#pad #magic{pointer-events:auto;cursor:pointer;min-height:40px;z-index:3;gap:.38em;text-align:left;padding-right:.5em;border-radius:3px;letter-spacing:.025em}
+#magic i{color:var(--gold);font:700 1.45em/1 system-ui}
+#magic u{text-decoration:none;color:var(--gold)}
+#magic svg{width:1.28em}
+#magic:active,#swapSuper:active{filter:brightness(1.6)}
+#powers #swapSuper{background:#121b32;color:var(--gold);padding:.52em;min-width:36px;min-height:36px}
+#swapSuper svg{width:1.15em;height:1.15em}
+#powers #special{min-height:36px;font-size:clamp(13px,3.5vh,21px)}
+#powers #special span{white-space:nowrap}
+.keyboard #powers #special:before{content:attr(data-slot)}
+#actions #block.wave{background:linear-gradient(0deg,#1385c7 var(--wave),#12254b var(--wave));box-shadow:0 0 20px #49cbff}
+#actions #block.wave em{display:none}
+#actions #block.wave:before{content:attr(data-wave);position:absolute;inset:auto auto calc(100% + .36em) auto;background:#87f3ff;color:#0b1232;font:800 1.04em/1.2 var(--thick);width:118%;height:auto;padding:.18em 0;border:none;border-radius:0}
+#coach>b{max-width:100%;white-space:normal;text-align:center}
+@media(max-aspect-ratio:1/1){
+ #powers{flex-wrap:wrap;max-width:59vw}
+ #powers #special{font-size:clamp(14px,3.65vw,20px)}
+ #pad #magic{left:1%;bottom:105%}
+}
+@media(max-height:430px) and (orientation:landscape){
+ #powers{top:19%;max-width:46vw;flex-wrap:wrap}
+ #powers button{font-size:13px}
+ #coach{max-width:35vw;min-width:0}
+ #coach .keycap{font-size:.92em;padding:.23em .32em}
+ #pad #magic{min-height:35px;padding:.2em .45em}
+}

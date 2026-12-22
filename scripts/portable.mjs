@@ -11,7 +11,7 @@ const names=tail[1].split(',').map(s=>s.trim().split(/\s+as\s+/)).map(([source,a
 let js='const T=(()=>{'+lib.slice(0,tail.index)+';return {'+names+'}})();\n'
 function game(source){return read('game/'+source+'.js').replace(/^import .*$/gm,'').replace(/^export /gm,'')}
 js+='const motion='+game('motion').replace(/^default /m,'')+';\n'
-for(const [source,expose] of [['progress','profile,attributes,talents,evolutions,limits,gates,tier,minXP,levelOf,spare,invest,reward,names,passive'],['rules','heroes,clamp,Duel,arts,tailKeys,pathway'],['gestures','Swipes,strength,FightKeys'],['armor','Warrior'],['arena','Arena'],['sound','play,unlock']]){
+for(const [source,expose] of [['progress','profile,attributes,talents,evolutions,limits,gates,tier,minXP,levelOf,spare,invest,reward,names,passive'],['rules','heroes,clamp,Duel,arts,blitz,tailKeys,pathway'],['gestures','Swipes,strength,FightKeys,physicalKey'],['armor','Warrior'],['arena','Arena'],['sound','play,unlock']]){
  js+='const {'+expose+'}=(()=>{'+game(source)+';return {'+expose+'}})();\n'
 }
 js+='(()=>{'+game('main')+'})();'

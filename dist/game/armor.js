@@ -30,14 +30,14 @@ const mat=new T.ShaderMaterial({
    vec3 n=normalize(N),eye=normalize(v);
    vec3 light=normalize(vec3(-.45,.79,.45));
    float top=dot(n,light);
-   float lit=smoothstep(.02,.17,top)*.26+smoothstep(-.4,.7,top)*.31+.54;
+   float lit=.40+.44*max(0.,top)+.23*smoothstep(-.54,.78,top);
    vec3 c=tint*lit*vec3(1.04,.98,1.02);
    vec3 R=reflect(-eye,n);
    float sky=smoothstep(.0,.6,R.y);
    c+=vec3(.063,.083,.16)*sky;
    c+=vec3(.094,.058,.062)*smoothstep(.25,.49,-R.y);
    float spec=pow(max(0.,dot(n,normalize(eye+light))),28.);
-   c+=vec3(.78,.68,.55)*spec;
+   c+=vec3(.76,.62,.48)*spec+vec3(.19,.14,.13)*pow(spec,0.24);
    c+=vec3(.24,.16,.19)*smoothstep(.85,.97,R.y);
    float rim=1.-max(dot(n,eye),0.);
    c+=pow(rim,2.)*mix(vec3(.20,.47,.83),vec3(1.,.49,.20),smoothstep(-.35,.25,n.y));
@@ -47,7 +47,7 @@ const mat=new T.ShaderMaterial({
    float highlight=1.-smoothstep(k-.16,k+.94,d);
    float inkLine=1.-smoothstep(.02,k,d);
    c+=highlight*(.14+.52*max(0.,top))*vec3(1.,.88,.72);
-   c=mix(c,vec3(.026,.024,.074),inkLine*.91);
+   c=mix(c,vec3(.026,.024,.074),inkLine*.55);
    c=mix(c,tint,emitLight);
    c+=accent*charge*(.18+rim*rim+.35*emitLight);
    c+=vec3(.22,.3,.4)*pow(max(0.,dot(n,normalize(vec3(.91,.32,-.16)))),8.);
@@ -82,7 +82,7 @@ function stateMotion(f,progress,back,squat){
  if(f.stun||f.ice||f.knock||f.air)return null
  if(a){
   const weight=smooth(progress*3.5)*(1-smooth(back))
-  if(style==='shard'&&a.variant!=='special'){
+  if(style==='shard'&&a.variant!=='special'&&!a.move.wave){
    if(!f.id)return ['cast',progress*11+back*28,weight]
    if(progress<1)return ['channel',progress*15,weight]
    if(back<.48)return ['shoot',back/.48*14,weight]
@@ -358,7 +358,8 @@ export class Warrior {
   const topple=f.knock?smooth(Math.min((.82-f.knock)*5.8,f.knock*7)):0
   const onFloor=topple>0?(f.knock>.48?sample('recoil',2+19*clamp((.82-f.knock)/.34)):sample('rise',44*(1-f.knock/.48))):null
   const progress=a?clamp(a.t/a.wind):0,returning=a?smooth((a.t-a.wind)/a.move.back):0
-  const casting=a?.variant==='special'
+  const casting=a?.variant==='special',dive=casting&&kind==='kick',storm=casting&&kind==='storm'
+  const jumpPhase=dive?clamp((progress-.42)/.58):0,arc=4*jumpPhase*(1-jumpPhase)
   const contact=smooth(casting?(progress-.74)/.26:(progress-.37)/.63)*(1-returning)
   const [clipName,frame,blend]=(!finish&&stateMotion(f,progress,returning,squat))||['',0,0]
   const pose=blend?sample(clipName,frame):null
@@ -366,8 +367,8 @@ export class Warrior {
   const knee=style==='knee'?contact:0,kick=style==='kick'?contact:0
   const ram=style==='ram'?contact:0,raise=style==='upper'?contact:0
   const leap=f.air>0?4*(f.air/f.airMax)*(1-f.air/f.airMax):0
-  this.root.position.y=.84*flight+f.airMax*.84*leap
-  this.root.rotation.z=f.dir*(.18*leap-.055*flight)
+  this.root.position.y=.84*flight+f.airMax*.84*leap+.97*arc
+  this.root.rotation.z=f.dir*(.18*leap-.055*flight+arc*(.23-.48*jumpPhase))
   this.root.scale.x=f.dir;this.root.position.x=f.x
   const breath=sin(4.75*time+f.id)*(f.ice>0?0:1),run=clamp(Math.abs(f.run)),step=f.stepPhase
   const stunned=f.stun>0,guard=f.blocking
@@ -384,7 +385,7 @@ export class Warrior {
   tilt-=idle*(wolf?.12:-.075)
   if(stride)hy+=run*(stride[0][1]-.91)*.8
   let load=0,punch=0,which=0,heavy=false,tracking=0,track=null,turn=0
-  if(a&&!['knee','kick','ram','upper','shard','cut','throw','elbow'].includes(style)){
+  if(a&&!['storm','knee','kick','ram','upper','shard','cut','throw','elbow'].includes(style)){
    heavy=a.key==='heavy'
    which=heavy?1:f.chain%2
    const clip=heavy?'hook':which?'cross':'jab'
@@ -417,6 +418,15 @@ export class Warrior {
     hy+=.091*kick+.105*knee-.129*coil
     tilt+=.49*kick+.16*knee-.18*coil
    }
+  }
+  if(dive){
+   const compress=sin(PI*clamp(progress/.42))
+   hy-=.3*compress+.17*sin(PI*returning);tilt-=.38*compress;hx+=.12*arc
+  }
+  if(storm){hy-=.21*contact;tilt+=.25*coil-.41*contact;hx+=.23*contact}
+  if(f.dizzy&&!topple&&!f.ice){
+   const daze=smooth(f.dizzy*4)*(1-leap)
+   tilt+=daze*(sin(f.dizzy*9)*.22-.12);hy-=.09*daze;hx+=.13*daze*sin(f.dizzy*8)
   }
   hy-=squat*.325+.067*flight
   tilt-=squat*.18+.08*flight
@@ -456,7 +466,7 @@ export class Warrior {
   this.body.position.set(hx,hy,0);this.body.rotation.z=tilt
   const yaw=idle*(wolf?.19:-.27)+victory*.9+mix(-.54,clamp(turn,-.98,.95),tracking)+raise*1.22+ram*.86+kick*.84-knee*.38+(style==='cut'?contact*1.24:0)
   this.torso.rotation.y=yaw+(kind==='spin'?PI*2*smooth(progress):0)+(kind==='elbow'?contact*1.27:0)
-  this.head.rotation.set(.052,-.311+sin(time*2)*.03,-tilt*.57+(guard?-.18:0)+down*(f.region==='head'?.52:.13)+ko*.78)
+  this.head.rotation.set(.052+(f.dizzy?.13*sin(f.dizzy*14):0),-.311+sin(time*2)*.03,-tilt*.57+(guard?-.18:0)+down*(f.region==='head'?.52:.13)+ko*.78)
   this.tail.forEach((p,j)=>{p.rotation.z=-(j===0?ko*1.34:0)+.12*sin(time*7-j*.9)+.056*cos(time*5-j*.73)+(j===0?.164-run*.31:-.053)})
   for(let j=0;j<2;j++){
    const s=j?1:-1,L=this.limbs[j]
@@ -499,7 +509,8 @@ export class Warrior {
     footY=mix(footY,Math.max(.114,onFloor[leg+2][1]),topple)
    }
    if(tuck){footY+=flight*(1-kick)*(tuck[leg+2][1]-.046);footX+=flight*(.18+tuck[leg+2][0])}
-   footY+=leap*(j?.31:.16)
+   footY+=leap*(j?.31:.16)+arc*(j?.46:.24)
+   footX-=arc*(j?.44:.24)
    footX+=leap*(j?.17:.32)
    const az=s*.167,bz=s*.24
    const hipX=hx+front*(.091-.122*punch-.076*raise)
@@ -544,11 +555,19 @@ export class Warrior {
    }
    if(style==='shard'){
     tx=mix(tx,j?.37:.57,coil);ty=mix(ty,j?1.89:1.238,coil)
+    if(a.move.wave){
+     tx=mix(tx,.23,coil);ty=mix(ty,j?1.27:1.56,coil)
+    }
     if(casting){
      tx=mix(tx,wolf?.38:(j?-.59:.76),coil)
      ty=mix(ty,wolf?(j?1.49:1.06):(j?2.07:1.87),coil)
     }
     tx=mix(tx,j?1.146:1.23,contact);ty=mix(ty,(j?1.48:1.34)+(a.move.height==='high'?.27:a.move.height==='low'?-.46:0),contact)
+   }
+   if(storm){
+    const summon=smooth(progress*2)*(1-contact)*(1-returning)
+    tx=mix(tx,j?-.14:.46,summon);ty=mix(ty,2.47,summon);tz+=s*.26*summon
+    tx=mix(tx,j?.59:.95,contact);ty=mix(ty,.77,contact)
    }
    if(style==='cut'){
     tx=mix(tx,j?1.276:.16,contact);ty=mix(ty,j?.96:1.41,contact)
@@ -580,7 +599,7 @@ export class Warrior {
      tz=mix(tz,0,release)
     }
    }
-   tx-=down*.65;ty-=down*.266
+   tx-=down*.65;ty-=down*.266+(f.dizzy?.29*smooth(f.dizzy*5):0)
    if(f.lv>=40&&f.p.stance&&!a&&!guard){tx+=j?-.12:.17;ty+=j?.26:-.25}
    if(recoil||onFloor){
     const track=onFloor||recoil,influence=onFloor?topple:hitBlend*.63

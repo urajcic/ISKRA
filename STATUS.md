@@ -1,4 +1,10 @@
-# ISKRA · 6.2
+# ISKRA · 6.3
+
+Po tri magije i specijala za oba heroja. Nove komande su tri brza dodira na žuto i punjenje talasa držanjem Bloka. Savet za kombo prati unos. Puni pogodak serije omamljuje rivala. U pravilima i na pauzi može da se uključi mešanje položaja karata.
+
+Provere pokrivaju svih deset brojeva, alternativne oznake sa isključenim Num Lockom, sve žute karte posle iskoraka, pogodak i promašaj serije, trošak EP, otkazivanje talasa i izbegavanje oluje. Fizička tastatura i telefon ostaju za proveru na uređaju.
+
+## 6.2
 
 Tastatura podržava WASD i 1, 2, 3, 0 u oba reda brojeva, uz stare prečice. Kratak pritisak na A ili D daje iskorak, držanje pokreće hod. U pregledaču su provereni izbor heroja, S pa D za magiju, brzi udarac, držanje dvojke, blok i specijal.
 

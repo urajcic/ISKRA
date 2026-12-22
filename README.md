@@ -16,11 +16,31 @@ U meniju **Moj heroj → Špil** vidiš 12 karata svog heroja, njihove cene i ef
 - Kada primaš udarce, za 50% Iskre možeš prekinuti seriju. Na 100% dodirni Specijal ili pritisni Q za Solarni prasak ili Ledenu kometu. Slobodni trening automatski vraća Iskru.
 - CPU prati kategorije poslednjih osam poteza u jednom meču. Na višim težinama češće odgovara na navike, ali može i da pogreši.
 
-## Kontrole
+## Kontrole u verziji 6.3
+
+Na telefonu dodirni naziv magije iznad komande za kretanje da promeniš njen tip. Bacaš je sa ↓ pa →. Specijal menjaš kružnom strelicom pored imena, a na 100% dodirni ime za aktivaciju. Izbor se pamti posebno za svakog heroja u tom pregledaču.
+
+| Broj | Potez | Efekat |
+|---|---|---|
+| 1 × 3 | Gromoviti ili Ledeni rafal | Tri pritiska sa najviše 310 ms razmaka. Celi niz omamljuje na 0,94 s. |
+| Drži 3 | Vatreni ili ledeni talas | Puni se 1,2 s u gardu. Pusti na znak PUSTI. Košta još 3 EP posle cene garda. |
+| 4 | Vatrena kugla ili Ledena strela | Pali ili zamrzava, 3 EP |
+| 5 | Žar ili Inje | Brz projektil koji usporava, 2 EP |
+| 6 | Lava ili Glečer | Nizak talas koji obara, 4 EP |
+| 7 | Solarni prasak ili Ledena kometa | Veliki projektil |
+| 8 | Vučji grom ili Pad gavrana | Leteći udarac koji izbacuje rivala u vazduh |
+| 9 | Kiša meteora ili Ledena oluja | Obeležava mesto udara. Iskoči iz kruga da izbegneš napad. |
+| 0 | Izabrani specijal | Aktivira ga na 100% Iskre |
+
+Tasteri 4–6 odmah bacaju odabranu magiju kada imaš dovoljno EP. Tasteri 7–9 biraju specijal i odmah ga aktiviraju ako je spreman. Rade oba dela tastature. Tokom borbe prati istaknuti korak kombinacije. Iskra se od nanete i primljene štete puni približno 60% brže.
+
+U pravilima ili na pauzi uključi **Nasumičan raspored karata** ako želiš promenu mesta posle akcije. Podrazumevano je isključen. Tasteri i boje ostaju isti. Karte miruju dok traje dodir, punjenje ili aktivna kombinacija.
+
+## Ostale kontrole
 
 Svaka strelica je jedno prevlačenje bilo gde, čak i sa karte. Pusti prst pre naredne komande. Za Vučji skok prevuci nagore pa dodirni Jaki, Brzi, Brzi. U duelu se ova tehnika otključava na nivou 5.
 
-Vuk baca nisku vatrenu kuglu, Gavran visoku ledenu strelu. U duelu i slobodnom treningu prevuci dole pa desno u roku od 0,9 s (1,1 s u treningu). Magija košta 3 EP i ne menja kartu. Nizak projektil se preskače, ispod visokog se čuči.
+U duelu i slobodnom treningu prevuci dole pa desno u roku od 0,9 s (1,1 s u treningu). Magija ne menja kartu. Nizak projektil se preskače, ispod visokog se čuči.
 
 Kratak dodir na Jaki koristi kartu. Posle 0,22 s držanja počinje punjenje, a na 1,1 s dostiže 100%. Pusti za udarac od 20 do 30 osnovne štete za 4 EP. Možeš da otkažeš punjenje prevlačenjem. Primljen udarac ga prekida.
 
@@ -68,3 +88,5 @@ Iskra se puni razmenom pogodaka i pariranjem. Polovinu merača možeš potrošit
 - Posle svake izmene obnovi lokalno izdanje komandom `node scripts/portable.mjs`.
 
 Komande i punjenje proverava `node scripts/inputs.mjs`.
+
+Magije, specijale, rafal, talase i numeričku tastaturu proverava `node scripts/arsenal.mjs`.
