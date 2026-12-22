@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#080912">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>ISKRA • Dvoboj</title>
+<title>ISKRA • Dvoboj 6.5</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MiA1NiI+PHBhdGggZmlsbD0iI2ZmZGMyNCIgZD0iTTI4IDBMMSAyNmwxMiAxLTggMjAgMjMtMjQtMTItMXptMjEgNkwyNSAyMGw4IDJMNCA1NmwzOC0yNy0xMC0xIDIwLTE2LTEwIDJ6Ii8+PC9zdmc+Cg==">
 
 
@@ -543,6 +543,102 @@ header{align-items:center}
  #coach .keycap{font-size:.92em;padding:.23em .32em}
  #pad #magic{min-height:35px;padding:.2em .45em}
 }
+
+/* 6.5 — one colour per action on both sides of the arena */
+#actions #block{background:linear-gradient(140deg,#fff,#dce9ff);border-color:#fff;color:#101930;box-shadow:0 4px 0 #111429a8,inset 0 0 0 2px #c1cee8}
+#actions #block.wave{color:#fff;text-shadow:0 1px 4px #051431;background:linear-gradient(0deg,#146b9b var(--wave),#12254b var(--wave))}
+#actions button.cue{outline:3px solid #64ffcf;outline-offset:3px}
+#randomSuper{display:flex;justify-content:space-between;width:100%;font:700 clamp(15px,2.4vh,22px)/1.2 var(--thick);padding:.51em .75em;background:#171e38;border:1px solid #48506b;margin-bottom:6px}
+#randomSuper b{color:#a5bfd3}
+#randomSuper[aria-pressed=true]{border-color:#63ffd3}
+#randomSuper[aria-pressed=true] b{color:#63ffd3}
+#powers,#rivalRead{--panel:clamp(150px,25vw,248px);--tile:clamp(44px,7vh,66px);top:max(16.4vh,calc(env(safe-area-inset-top) + 14vh));position:absolute;z-index:2}
+#powers{align-items:flex-start;max-width:44vw;gap:6px}
+#superDeck{width:var(--panel);flex-shrink:0}
+#superSlots{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+#superSlots button{position:relative;min-height:var(--tile);clip-path:none;border-radius:4px;background:#090f23eb;border:1px solid #8090af;color:#ecf3ff;display:flex;flex-direction:column;gap:2px;font:800 clamp(13px,2.5vh,18px)/1 var(--thick);padding:2px 0}
+#superSlots button[aria-pressed=true]{background:#46331aeb;color:#ffe150;border:2px solid #ffda28}
+#superSlots button svg{height:calc(var(--tile)*.47);width:65%}
+#superSlots .pressed{filter:brightness(1.7)}
+#superDeck.ready #superSlots [aria-pressed=true]{background:#ffdf37;color:#0f1020;box-shadow:0 0 12px #ffcf2d66}
+.keyboard #superSlots button:before{content:attr(data-key);position:absolute;top:2px;left:4px;font:800 13px/1 var(--thick)}
+#powers #special{width:100%;clip-path:none;margin-top:3px;padding:4px 2px;font:800 clamp(13px,2.5vh,19px)/1.1 var(--thick);min-height:26px;letter-spacing:.02em;border-radius:3px}
+#powers #special:before{content:none}
+#powers #special.ready{animation:none;background:#ffdf37;color:#101222;border-color:#fff3a0}
+#powers #special span{white-space:normal}
+#extrasFight{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+#extrasFight button{min-height:38px;font-size:clamp(13px,2.6vh,19px)}
+#rivalRead{right:var(--right);display:grid;justify-items:end;gap:5px;pointer-events:none}
+#threat{position:relative;min-width:var(--panel);display:grid;font:800 clamp(16px,3.6vh,27px)/1 var(--thick);letter-spacing:.045em;text-transform:uppercase;background:#090c1ef5;border:2px solid #090c1e;border-radius:4px;box-shadow:0 3px 9px #0b09237d}
+#match[data-signal=quick]{--signal:#ffde27;--text:#15121b}
+#match[data-signal=heavy]{--signal:#e9281d;--text:white}
+#match[data-signal=block]{--signal:#fcfdff;--text:#101830}
+#threat b,#threat span{display:flex;align-items:center;justify-content:center;gap:.32em}
+#threat b{background:var(--signal);color:var(--text);padding:.24em .5em;font-weight:800}
+#threat svg{width:1.16em;height:1.16em}
+#threat span{font-size:.91em;color:white;padding:.28em .48em .4em}
+#threat i{position:absolute;bottom:0;height:4px;width:100%;background:var(--signal);transform-origin:left;transform:scaleX(var(--remaining))}
+#threat:not(.timed) i{display:none}
+#rivalRead #spar{position:static;pointer-events:auto;min-height:38px;clip-path:none;border-radius:3px;font-size:clamp(14px,2.6vh,19px);padding:.35em .56em}
+#match.cinematic #rivalRead #spar{pointer-events:none}
+#coach{clip-path:none;border-radius:5px;border:1px solid #838aa378;min-width:0;max-width:34vw;padding:.48em .65em .53em;gap:.38em;overflow:hidden;background:#0b0e20ef;left:46%;letter-spacing:.035em}
+#coach>b{font-size:1em}
+#coach.live{border-color:#61ffc9}
+#coach.live>b{color:#74ffda}
+#coach .keycap{font-size:1em;opacity:.76}
+#coach .done{color:#6fffc5;opacity:1}
+#coach .next{opacity:1;color:#0b1020;background:#ffdd28}
+#coach .next.heavy{background:#ea321e;color:white}
+#coach .next.block{background:white;color:#101932}
+#coach :is(.in,.out,.down,.up).next{background:#72ffe3}
+#coach i{height:4px;background:#67ffd6}
+#coach small{font:800 .88em/1 var(--thick);color:#e2f4ff;font-variant-numeric:tabular-nums}
+@media(max-height:540px) and (orientation:landscape){
+ #powers,#rivalRead{top:max(17vh,calc(env(safe-area-inset-top) + 14vh))}
+ #powers #special{font-size:13px;min-height:22px}
+ #extrasFight button{padding:4px 7px;min-height:33px}
+ #coach{font-size:clamp(14px,2.1vw,17px);bottom:var(--bt);max-width:32vw}
+ #coach .keycap{padding:.25em .33em}
+ #coach .keycap svg{display:none}
+ #coach>div{gap:3px}
+ #coach small{font-size:13px}
+}
+@media(max-aspect-ratio:1/1){
+ #powers,#rivalRead{--panel:clamp(136px,41vw,235px);top:max(15.5vh,calc(env(safe-area-inset-top) + 13vh));--tile:clamp(44px,6vh,62px)}
+ #powers{flex-direction:column}
+ #extrasFight{width:var(--panel)}
+ #extrasFight button{min-height:36px;font-size:14px}
+ #threat{font-size:clamp(16px,4.2vw,23px)}
+ #coach{left:50%;max-width:88vw}
+ #pauseBtn{z-index:3}
+}
+@media(max-width:700px) and (orientation:landscape){
+ #powers,#rivalRead{--panel:138px}
+ #coach{max-width:31vw;font-size:14px;padding:.4em}
+ #coach .keycap{font-size:13px;padding:.23em .23em}
+ #pad #magic{font-size:12px}
+}
+/* A non-interactive signal follows the real wind-up and projectile lifetime. */
+#match[data-signal]:not([data-signal=""])::after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+ background:linear-gradient(270deg,var(--signal) 0 4px,transparent 4px),linear-gradient(270deg,color-mix(in srgb,var(--signal) 28%,transparent),transparent 25%);
+ animation:signalIn .19s ease-out both
+}
+@keyframes signalIn{from{opacity:.3;transform:translateX(4%)}to{opacity:1;transform:translateX(0)}}
+#threat:before{
+ content:"";position:absolute;right:100%;width:min(15vw,155px);height:56%;top:0;pointer-events:none;
+ background:linear-gradient(90deg,transparent,var(--signal));clip-path:polygon(6% 0,100% 0,100% 100%,0 100%,40% 73%,10% 50%,54% 35%)
+}
+#threat{animation:readIn .13s ease-out both}
+@keyframes readIn{from{transform:translateX(10%);opacity:.4}to{transform:translateX(0);opacity:1}}
+#rivalRead{grid-template-rows:minmax(clamp(58px,9.5vh,92px),auto) auto}
+#rivalRead #spar{grid-row:2;min-height:32px}
+#rivalRead #threat{grid-row:1;align-self:start}
+@media(max-aspect-ratio:1/1){#threat:before{display:none}}
+@media(prefers-reduced-motion:reduce){#match[data-signal]:not([data-signal=""])::after,#threat{animation:none}}
+
+#controls,#coach{z-index:2}
+#finisher,#announcement{z-index:3}
 </style>
 </head>
 <body>
@@ -611,7 +707,22 @@ header{align-items:center}
         <button id="heavy" data-shortcut="2" aria-keyshortcuts="2" aria-label="Jaki napad"><svg><use href="#smash"/></svg><span>Jaki</span></button>
       </div>
     </div>
-    <div id="powers" hidden><button id="special" data-shortcut="0" aria-keyshortcuts="0"><svg><use href="#bolt"/></svg><span></span></button><button id="swapSuper" aria-label="Promeni specijal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 5v6h-6M4 19v-6h6M20 11a8 8 0 0 0-15-3m-1 5a8 8 0 0 0 15 3"/></svg></button><button id="burst">Oslobodi se</button><button id="form">Forma</button><button id="ultimate">Ultimate</button></div><button id="spar" hidden></button><div id="coach" hidden></div>
+    <div id="powers" hidden>
+      <div id="superDeck">
+        <div id="superSlots" role="group" aria-label="Izbor specijala">
+          <button id="super0" aria-keyshortcuts="7"><svg><use href="#fire"/></svg><span>Hitac</span></button>
+          <button id="super1" aria-keyshortcuts="8"><svg><use href="#kickIcon"/></svg><span>Let</span></button>
+          <button id="super2" aria-keyshortcuts="9"><svg><use href="#bolt"/></svg><span>Oluja</span></button>
+        </div>
+        <button id="special" data-shortcut="0" aria-keyshortcuts="0"><span></span></button>
+      </div>
+      <div id="extrasFight"><button id="burst">Oslobodi se</button><button id="form">Forma</button><button id="ultimate">Ultimate</button></div>
+    </div>
+    <div id="rivalRead">
+      <div id="threat" hidden><b></b><span></span><i></i></div>
+      <button id="spar" hidden></button>
+    </div>
+    <div id="coach" hidden></div>
     <div id="finisher" hidden><div></div><strong></strong></div>
     <div id="announcement" hidden><strong></strong><span></span></div>
   </section>
@@ -629,6 +740,7 @@ header{align-items:center}
       <h2 id="dialogTitle">Kako se igra</h2>
       <div id="stats" hidden></div><div id="bonus" hidden></div>
       <div id="tabs" class="levels"><button id="basics">Pravila</button><button id="combos">Kombo trening</button></div>
+      <button id="randomSuper" aria-pressed="true"><span>Nasumičan sledeći specijal</span><b>Uključeno</b></button>
       <button id="shuffle" aria-pressed="false"><span>Nasumičan raspored karata</span><b>Isključeno</b></button>
       <div id="moves" hidden></div>
       <div id="guide"></div>
@@ -1206,8 +1318,35 @@ class Duel{
   const f=this.f[i]
   if(i===0&&this.practice>=0&&this.practice!==10&&route!==(this.practice===11?0:this.practice)){this.lose(i,'POČNI ZADATIM POTEZOM');return}
   const next=pathway(f.id,route,true)[index]
-  const life=(directions.includes(next)?.87:.635)*(this.practice>=0?1.7:1)*(1+.02*f.p.stat[5])
+  const direction=directions.includes(next)
+  const seconds=i===0?(direction?1.2:.95):(direction?.87:.635)
+  const life=seconds*(this.practice>=0?1.7:1)*(1+.02*f.p.stat[5])
   f.link={route,index,next,life,max:life};f.streak=index;f.noticeTime=0
+ }
+ rollSpecial(random=Math.random){
+  const f=this.f[0]
+  f.superIndex=(f.superIndex+1+Math.floor(random()*2))%3
+  return f.superIndex
+ }
+ // Present only the opponent's committed move. Do not reveal AI plans or queued inputs.
+ warning(){
+  const rival=this.f[1],a=rival.attack
+  if(this.done||this.practiceWait)return null
+  if(rival.blocking)return {key:'block',label:'Blok',answer:'heavy',remaining:clamp(rival.latch/1.55)}
+  if(!a||a.resolved)return null
+  const key=a.key,shot=a.move.style==='shard',storm=a.move.style==='storm',dive=a.variant==='special'&&a.move.kind===1
+  const label=key==='heavy'?'Jaki':'Brzi'
+  let answer=key==='heavy'?'quick':'block'
+  let remaining=clamp(1-a.t/a.wind)
+  if(shot){
+   answer=a.move.height==='high'?'down':'up'
+   const travel=a.shot==null?Math.max(0,this.distance-1.63):Math.max(0,a.shot-this.f[0].x-.58)
+   const eta=Math.max(0,a.wind-a.t)+travel/(a.move.speed||11)
+   return {key,label:label+(answer==='up'?' · nizak':' · visok'),answer,wait:eta>.49,remaining:clamp(eta/(a.wind+Math.max(0,this.distance-1.63)/(a.move.speed||11)))}
+  }
+  if(storm){answer='out';remaining=a.delay>0?clamp(a.delay/.46):remaining}
+  if(dive)answer=''
+  return {key,label:storm?'Oluja':dive?'Let':label,answer,remaining}
  }
  spellName(i=0,index=this.f[i].spell){return spells[index].name[this.f[i].id]}
  superName(i=0,index=this.f[i].superIndex){return supers[index].name[this.f[i].id]}
@@ -1235,7 +1374,11 @@ class Duel{
  }
  vertical(i,sign){
   const f=this.f[i]
-  if(this.done||f.stun>0||f.attack||f.input||f.ice>0||this.practiceWait||f.jump>0)return
+  if(!i&&f.attack?.resolved&&f.attack.t>=f.attack.wind+.10&&!f.input&&!f.jump)f.attack=null
+  if(this.done||f.stun>0||f.attack||f.input||f.ice>0||this.practiceWait||f.jump>0){
+   if(!i&&!this.done&&!this.practiceWait)this.notice(i,f.jump?'SAČEKAJ DOSKOK':'SAČEKAJ OPORAVAK')
+   return false
+  }
   this.lose(i);f.modifier=sign<0?'up':'down';f.modTime=this.practice>=0?1.1:.9;f.latch=0;f.blocking=false
   f.jump=sign<0?.69:0;f.crouch=sign>0?.59:0;f.noticeTime=0;this.emit('dash',i);return true
  }
@@ -1285,7 +1428,7 @@ class Duel{
   }
   const last=this.taps,a=f.input||f.attack
   const opening=a?.key==='quick'&&!a.branch&&!a.fin&&a.variant!=='spell'&&(!a.link||a.link.index===1)
-  if(last&&last.f===f&&last.revision===f.revision&&at-last.at<=310&&opening){
+  if(last&&last.f===f&&last.revision===f.revision&&at-last.at<=390&&opening){
    last.at=at;last.count++
    // Vuk's normal 1,1,2 stays available until the third yellow tap.
    const next=this.pathAfter(f,a)
@@ -1303,12 +1446,21 @@ class Duel{
   this.queue(0,key)
   if(!f.input&&!opening&&!f.link)this.taps=null
  }
- queue(i,key,charge=false){
+ queue(i,key,charge=false,replay=false){
   const f=this.f[i]
   if(this.done||this.practiceWait>0||!f.hp||!Object.hasOwn(beats,key))return
   if(this.f.some(x=>x.attack?.variant==='special'&&x.attack.t<x.attack.wind))return
   if(f.attack?.variant==='special'&&!f.attack.resolved)return
   if(f.stun>.115||f.ice>0){this.notice(i,'SAČEKAJ');return}
+  if(!i&&!replay&&f.link&&f.buffer.length&&!charge){
+   const seq=pathway(f.id,f.link.route,true)
+   if(f.buffer.length<2&&seq[f.link.index+f.buffer.length]===key)f.buffer.push(key)
+   else this.notice(0,'SAČEKAJ')
+   return
+  }
+  if(!i&&!charge&&f.latch&&!f.blocking&&f.buffer.length===1&&f.buffer[0]===arts[f.id][1].seq[1]&&key===arts[f.id][1].seq[2]){
+   f.buffer.push(key);return
+  }
   if(f.input||f.attack&&!f.attack.resolved){
    if(!i&&(charge||!this.bufferKey(f,key)))this.notice(i,'SAČEKAJ')
    return
@@ -1328,28 +1480,50 @@ class Duel{
   f.follow=null
   f.input={key,charge:+charge,life:(link||branch)?.46:.23,link,variant,branch};f.modTime=0
  }
+ expectsDirection(sign){
+  const f=this.f[0],key=sign===f.dir?'in':'out'
+  const next=this.pathAfter(f,f.input||(!f.attack?.resolved&&f.attack))
+  if(next)return pathway(f.id,next.route,true)[next.index+f.buffer.length]===key
+  if(f.link)return f.link.next===key
+  if(f.latch&&!f.blocking)return pathway(f.id,1)[1]===key
+  const opener=arts[f.id][this.practice]?.seq[0]
+  return !!opener&&opener.startsWith(key)
+ }
  dash(i,sign){
   const f=this.f[i],key=sign===f.dir?'in':'out'
-  if(f.stun>0||f.ice>0||this.done||this.practiceWait>0)return false
+  if(f.stun>0||f.ice>0||this.done||this.practiceWait>0){
+   if(!i&&!this.done&&!this.practiceWait)this.notice(0,'SAČEKAJ OPORAVAK')
+   return false
+  }
   if(i===0&&this.cards&&key==='in'&&f.modifier==='down'&&f.modTime>0&&!f.attack&&!f.input){
    this.cast(i)
    return 'spell'
   }
   if(!i&&(f.input||f.attack&&!f.attack.resolved)&&this.bufferKey(f,key))return true
-  if(f.input)return false
+  if(f.input){if(!i)this.notice(0,'SAČEKAJ UDARAC');return false}
+  // A tap on Block and a swipe may arrive between the same two simulation frames.
+  if(!i&&f.latch&&!f.blocking&&!f.attack&&!f.buffer.length&&this.expectsDirection(sign)){
+   f.buffer.push(key);return true
+  }
   const follow=f.link?.next===key
-  if(!follow&&f.dashTime>0)return false
+  if(!follow&&f.dashTime>0){
+   if(!i&&!f.attack){
+    f.modifier=key;f.modTime=this.practice>=0?1.1:.9;f.noticeTime=0
+    return true
+   }
+   return false
+  }
   if(f.attack&&!f.attack.resolved){
-   if(f.attack.t>f.attack.wind*.46||f.attack.fin)return false
+   if(f.attack.t>f.attack.wind*.46||f.attack.fin){if(!i)this.notice(0,'SAČEKAJ UDARAC');return false}
    f.attack=null;this.lose(i,'VARKA')
   }
   if(follow){if(f.link.index===3&&f.link.life>=.43)f.ep=Math.min(10,f.ep+1)
    f.attack=null;this.open(i,f.link.route,f.link.index+1)}
   else{
-   if(f.attack&&f.attack.t<f.attack.wind+.1)return false
+   if(f.attack&&f.attack.t<f.attack.wind+.1){if(!i)this.notice(0,'SAČEKAJ OPORAVAK');return false}
    f.attack=null;if(f.link)this.lose(i,'PREKINUTA SERIJA')
   }
-  f.follow=null;f.input=null;f.modifier=key;f.modTime=this.practice>=0?1.1:.9;f.crouch=0
+  f.follow=null;f.input=null;f.modifier=key;f.modTime=this.practice>=0?1.1:.9;f.crouch=0;if(!follow&&f.notice!=='VARKA')f.noticeTime=0
   f.dash=sign*9;f.dashTime=.58;f.evade=(sign!==f.dir?.145+(f.id?.04:0):.105)+.004*f.p.stat[4]
   f.blocking=false;f.latch=0
   this.emit('dash',i);return true
@@ -1364,14 +1538,14 @@ class Duel{
   const [you,cpu]=this.f,c=this.cmd[1]
   this.drillClock-=dt
   if(this.practice===10&&you.form<=0&&!you.input&&!you.attack)you.spark=100
-  if(this.practice===10&&this.spar&&this.drillClock<=0&&!cpu.attack&&!cpu.stun&&!cpu.ice){
+  if(this.practice===10&&this.spar&&this.spar!==4&&this.drillClock<=0&&!cpu.attack&&!cpu.stun&&!cpu.ice){
    const move=['','quick','heavy','heavy'][this.spar]
    cpu.deck[move]=0;cpu.modTime=0;cpu.link=cpu.follow=null;cpu.repeats=0
    if(this.spar===1&&this.distance>2.87){c.walk=-1;return}
    c.walk=0;this.queue(1,move);this.drillClock=3.5
   }
   const busy=you.link||you.input?.link||you.attack?.link
-  c.guard=this.practice===2&&!busy&&!cpu.stun
+  c.guard=this.practice===10?this.spar===4&&!cpu.stun:this.practice===2&&!busy&&!cpu.stun
   c.walk=this.practice!==10&&this.distance>2.64&&!busy?-1:0
   if(this.practice===1&&this.drillClock<=0&&!cpu.attack&&!busy&&!cpu.stun&&this.distance<2.78){
    this.queue(1,'quick');this.drillClock=1.7
@@ -1476,11 +1650,11 @@ class Duel{
   if(f.follow&&((f.follow.life-=dt)<=0||f.follow.variant==='volley'&&!this.f[1-i].air||f.follow.variant==='shatter'&&!this.f[1-i].ice))f.follow=null
   if(f.link&&(f.link.life-=dt)<=0)this.lose(i,'PREKASNO')
   if(f.input&&(f.input.life-=dt)<0){this.lose(i);f.input=null}
-  if(f.buffer.length&&!f.input&&(!f.attack||f.attack.resolved)){
+  if(f.buffer.length&&!(f.latch&&!f.blocking&&!f.link)&&!f.input&&(!f.attack||f.attack.resolved)){
    const key=f.buffer.shift()
    if(f.link?.next!==key)f.buffer.length=0
    else if(directions.includes(key))this.dash(i,key==='in'?f.dir:-f.dir)
-   else {this.queue(i,key);if(!f.input)f.buffer.length=0}
+   else {this.queue(i,key,false,true);if(!f.input)f.buffer.length=0}
   }
   f.x+=f.vx*dt;f.vx*=Math.exp(-dt*10)
   if((f.input?.link||f.input?.branch)&&f.attack?.resolved&&f.attack.t>=f.attack.wind+.115)f.attack=null
@@ -1644,7 +1818,7 @@ class Duel{
   if(g.hp>0&&!ultimate){
    if(g.air>.45&&this.distance<3.5&&!g.knock&&g.airMax===g.air)this.offer(f,'quick','volley','U VAZDUHU',g.air-.19)
    else if(g.ice>.4&&this.distance<3.15&&!ultimate)this.offer(f,'heavy','shatter','LOM LEDA',g.ice-.17)
-   else if(perfect||(!a?.link&&!a?.branch&&(style==='sweep'||style==='knee'||style==='cut'||reason==='interrupt')))this.offer(f,'heavy','lift','LANSIRAJ',.49)
+   else if(perfect||(!a?.link&&!a?.branch&&(style==='sweep'||style==='knee'||style==='cut'||reason==='interrupt')))this.offer(f,'heavy','lift','LANSIRAJ',i?.49:.72)
   }
   this.freeze=a?.variant==='special'?.27:special?.196:key==='heavy'?.096:counter?.106:.061
   // Keep regular quick chains snappy. Only committed physical impacts get a short accent.
@@ -1762,23 +1936,23 @@ class Swipes{
   const dx=x-p.x,dy=y-p.y
   if(p.vertical||p.consumed)return
   if(!p.swipe){
-   if(Math.abs(dx)<22||Math.abs(dx)<Math.abs(dy)){
-    if(Math.abs(dy)>24){
+   if(Math.abs(dx)<20||Math.abs(dx)<Math.abs(dy)){
+    if(Math.abs(dy)>=20){
      this.cancelAction(p);p.action=null;p.vertical=true
      if(this.owner===id){this.io.walk(0);this.owner=null}
-     if(at-p.at<720)this.io.vertical?.(Math.sign(dy))
+     if(at-p.at<850)this.io.vertical?.(Math.sign(dy))
     }
     return
    }
    this.cancelAction(p);p.swipe=true
    if(this.owner===null)this.owner=id
   }
-  if(this.owner!==id)return
   const displacement=x-p.origin,sign=Math.sign(displacement)
-  if(!p.dir&&Math.abs(displacement)>=26&&at-p.at<445){
+  if(!p.dir&&Math.abs(displacement)>=20&&(at-p.at<445||this.io.expects?.(sign))){
    p.dir=sign
-   if(this.io.dash(sign)==='spell'){p.consumed=true;this.io.walk(0);return}
+   if(this.io.dash(sign)==='spell'){p.consumed=true;if(this.owner===id)this.io.walk(0);return}
   }
+  if(this.owner!==id)return
   if(Math.abs(displacement)>46)p.origin=x-sign*46
   p.axis=Math.abs(displacement)<6?0:Math.max(-1,Math.min(1,displacement/32))
   this.io.walk(p.axis)
@@ -1793,7 +1967,10 @@ class Swipes{
   if(!p)return
   if(!cancel)this.move(id,x,y,at)
   this.pointers.delete(id)
-  if(this.owner===id){this.owner=null;this.io.walk(0)}
+  if(this.owner===id){
+   if(!cancel&&p.action==='pad'&&!p.swipe&&Math.abs(p.axis)>.36&&at-p.at<180)this.io.dash(Math.sign(p.axis))
+   this.owner=null;this.io.walk(0)
+  }
   if(p.guard){this.io.hold(false,cancel);p.guard=false}
   else if(!cancel&&!p.swipe&&p.action&&p.action!=='pad'&&(p.action!=='heavy'||p.revision===this.io.revision?.()))this.io.tap(p.action,at-p.at)
   this.cancelAction(p)
@@ -1807,7 +1984,7 @@ class Swipes{
 // Track physical keys separately, so overlapping aliases release the action only once.
 const bindings={
  KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',
- ArrowUp:'up',ArrowDown:'down',ArrowLeft:'back',ArrowRight:'forward',
+ ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',
  Digit1:'quick',Numpad1:'quick',KeyJ:'quick',
  Digit2:'heavy',Numpad2:'heavy',KeyK:'heavy',
  Digit3:'block',Numpad3:'block',Space:'block',
@@ -1843,11 +2020,18 @@ class FightKeys{
   const io=this.io,p={at,revision:io.revision()}
   this.held.set(action,p)
   if(action==='up'||action==='down')io.vertical(action==='up'?-1:1)
-  else if(action==='back'||action==='forward')io.dash(action==='back'?-1:1)
   else if(action==='right'||action==='left'){
-   // Resolve the spell immediately, even if D is held through the cast.
-   if(action==='right'&&io.spellReady())p.consumed=io.dash(1)==='spell'
+   // Commit an expected direction on keydown. A held key otherwise stays a walk.
+   const sign=action==='right'?1:-1
+   if((sign>0&&io.spellReady?.())||io.expects?.(sign)){
+    p.consumed=!!io.dash(sign)
+   }
   }else if(['quick','heavy','block'].includes(action)){
+   // Preserve order when the next key arrives just before A/D keyup.
+   const key=this.held.has('right')?'right':'left',dir=this.held.get(key)
+   if(dir&&!dir.consumed&&!dir.walked&&dir.revision===io.revision()){
+    dir.consumed=true;io.dash(key==='right'?1:-1)
+   }
    io.press(action,true)
    if(action==='block')io.guard(true)
    if(action!=='heavy')io.queue(action)
@@ -1861,7 +2045,9 @@ class FightKeys{
   if(heavy&&heavy.revision===this.io.revision())this.io.charge(strength(at-heavy.at))
   const walking=key=>{
    const p=this.held.get(key)
-   return !!p&&!p.consumed&&at-p.at>=155
+   if(!p||p.consumed||at-p.at<155)return false
+   p.walked=true
+   return true
   }
   const axis=Number(walking('right'))-Number(walking('left'))
   if(axis!==this.axis){this.axis=axis;this.io.walk(axis)}
@@ -1878,7 +2064,7 @@ class FightKeys{
   if(action==='block')io.guard(false)
   if(['quick','heavy','block'].includes(action))io.press(action,false)
   if(action==='left'||action==='right'){
-   if(!p.consumed&&at-p.at<155&&p.revision===io.revision())io.dash(action==='right'?1:-1)
+   if(!p.consumed&&!p.walked&&at-p.at<360&&p.revision===io.revision())io.dash(action==='right'?1:-1)
    this.check(at)
   }
   return true
@@ -2941,8 +3127,8 @@ class Arena{
      g.beginPath();g.arc(0,0,u*.86,-PI/2,PI*(f.wave*2-.5));g.lineWidth=u*.066
      g.strokeStyle=f.wave===1?'white':f.h.color;g.stroke()
     }
-    g.beginPath();g.arc(0,0,u*.697,0,2*PI);g.fillStyle='#69eaff33';g.fill();g.lineWidth=3;g.strokeStyle='#acfaff';g.stroke()
-    g.beginPath();g.arc(0,0,u*.776,-1.18,1.18);g.strokeStyle='#51d6ff';g.stroke();g.restore()
+    g.beginPath();g.arc(0,0,u*.697,0,2*PI);g.fillStyle=dir<0?'#ffffff50':'#69eaff33';g.fill();g.lineWidth=dir<0?5:3;g.strokeStyle=dir<0?'#ffffff':'#acfaff';g.stroke()
+    g.beginPath();g.arc(0,0,u*.776,-1.18,1.18);g.strokeStyle=dir<0?'#ffffff':'#51d6ff';g.stroke();g.restore()
    }
    if(f.ice>0){
     const [cx,cy]=this.point(f.x,.05)
@@ -3065,6 +3251,13 @@ class Arena{
      streak(g,0,j*u*.104,.416*u,0,.087*u,f.h.light)
     }
     glow(g,0,0,.25*u,'#ffffff');g.restore()
+    if(dir<0&&a.shot!=null){
+     // The elemental core keeps its own colour. A contrasting rim carries attack priority.
+     const radius=Math.max(14,u*(superMove?.71:.44))
+     g.save();g.beginPath();g.arc(sx,sy,radius,0,2*PI)
+     g.lineWidth=7;g.strokeStyle='#130f20';g.stroke()
+     g.lineWidth=4;g.strokeStyle=a.key==='quick'?'#ffdf21':'#ff3727';g.stroke();g.restore()
+    }
    }
    if(style==='upper'||style==='ram'){
     const q=clamp(a.t/a.wind)
@@ -3080,14 +3273,11 @@ class Arena{
    if(!a.resolved){
     const heavy=a.key==='heavy',p=a.t/a.wind
     g.save();g.globalAlpha=.47;glow(g,x-dir*.3*u,y-.237*u,u*(.15+p*.5),heavy?'#ff5b28':'#ffc92a');g.restore()
-    if(f.dir===-1&&this.spot<.08){
-     const sz=clamp(.22*u,18,33),xx=clamp(x+u*.27,sz*1.42,w-sz*1.47),yy=Math.max(.195*h,y-u*1.085)
-     g.save();g.translate(xx,yy);g.transform(1,0,-.14,1,0,0)
-     g.fillStyle='#0b0a16';g.fillRect(-sz*1.36,-sz*.99,sz*2.72,sz*1.42)
-     g.fillStyle=heavy?'#ff5937':'#ffda31';g.fillRect(-sz*1.27,-sz*.922,sz*2.54,sz*1.075)
-     g.fillRect(-sz*1.27,sz*.235,sz*2.54*p,sz*.11)
-     g.font='800 '+sz+'px barlow-condensed,sans-serif';g.textAlign='center';g.fillStyle=heavy?'white':'#110d17'
-     g.fillText(style==='shard'?(a.wind-a.t+Math.max(0,this.d.distance-1.63)/(a.move.speed||11)>.46&&a.shot==null?(a.move.height==='high'?'VISOK':'NIZAK'):a.move.height==='high'?'↓ DOLE':'↑ SKOK'):heavy?'JAKI':'BRZI',0,-sz*.036,sz*2.27);g.restore()
+    if(dir<0&&this.spot<.08){
+     const sz=clamp(.14*u,11,22),xx=clamp(x,sz*1.5,w-sz*1.5),yy=Math.max(.26*h,y-u*.98)
+     g.save();g.translate(xx,yy)
+     g.beginPath();g.moveTo(-sz,-sz*.6);g.lineTo(sz,-sz*.6);g.lineTo(0,sz*.38);g.closePath()
+     g.lineWidth=3;g.strokeStyle='#0a0b14';g.stroke();g.fillStyle=heavy?'#ff382c':'#ffe031';g.fill();g.restore()
     }
    }
    if(style==='shard')continue
@@ -3267,6 +3457,8 @@ let phase='pick',battle,arena,clock=0,intro=0,outro=0,carry=0,stamp=0,raf=0,fram
 let horizontal=0,keyboardMode=matchMedia("(pointer:fine)").matches
 const sfx=(...a)=>{if(sound)play(...a)}
 let shuffle=!!get('shuffle',0),deal='',lastPress=0
+let randomSuper=!!get('randomSuper',1),rollAfter=null
+const slots=all('#superSlots button')
 const actionKeys=['quick','heavy','block']
 function layoutCards(randomize){
  const order=[...actionKeys].sort((a,b)=>$('#'+a).offsetLeft-$('#'+b).offsetLeft)
@@ -3284,6 +3476,9 @@ function shuffleAfterMove(f,reset){
  layoutCards(true);deal=signature
 }
 function renderShuffle(){
+ const mode=$('#randomSuper')
+ mode.setAttribute('aria-pressed',String(randomSuper))
+ mode.querySelector('b').textContent=randomSuper?'Uključeno':'Isključeno'
  const button=$('#shuffle')
  button.setAttribute('aria-pressed',String(shuffle))
  button.querySelector('b').textContent=shuffle?'Uključeno':'Isključeno'
@@ -3368,6 +3563,24 @@ const hud=[0,1].map(i=>{
  const element=$('#side'+i),find=s=>element.querySelector(s)
  return {element,title:find('strong'),points:find('b'),hp:find('em'),lag:find('i'),energy:find('.energy i'),spark:find('.spark i'),units:find('.units')}
 })
+function showThreat(){
+ const warning=battle.warning(),el=$('#threat')
+ el.hidden=!warning
+ const signal=warning?.key||''
+ if(match.dataset.signal!==signal)match.dataset.signal=signal
+ if(!warning)return
+ const {key,label,answer,remaining,wait}=warning
+ const hint=answer==='up'?'Skok ↑':answer==='down'?'Čučni ↓':answer==='out'?'Izmak ←':words[answer]
+ const response=!answer?'Specijal':(wait?'Pripremi ':'')+hint+(keyboardMode?' · '+directionKeys[answer]:'')
+ const token=label+response
+ if(el.dataset.state!==token){
+  el.dataset.state=token;el.className=key
+  el.querySelector('b').innerHTML=icon(symbols[key])+label
+  el.querySelector('span').textContent=response
+ }
+ el.style.setProperty('--remaining',remaining)
+ el.classList.toggle('timed',key!=='block')
+}
 function refresh(reset=false){
  for(const [i,f] of battle.f.entries()){
   const b=hud[i]
@@ -3382,6 +3595,11 @@ function refresh(reset=false){
  match.classList.toggle('cinematic',battle.f.some(x=>x.attack?.variant==='special'&&x.attack.t<x.attack.wind))
  const f=battle.f[0],full=f.spark>=100&&!f.form,escape=f.stun>0||f.knock>0||f.ice>0
  $('#powers').hidden=!battle.cards||phase==='outro'
+ if(rollAfter&&f.attack!==rollAfter){
+  if(randomSuper&&rollAfter.move.kind===f.superIndex)battle.rollSpecial()
+  rollAfter=null
+ }
+ showThreat()
  shuffleAfterMove(f,reset)
  const magic=$('#magic'),spell=battle.spellName()
  magic.hidden=!battle.cards
@@ -3410,11 +3628,22 @@ function refresh(reset=false){
  power.style.setProperty('--power',Math.floor(f.spark)+'%')
  const label=battle.superName()+' · '+(full?(ready?'Spremno':'Sačekaj'):Math.floor(f.spark)+'%')
  power.dataset.slot=7+f.superIndex
- $('#swapSuper').title='Sledeći specijal · '+battle.superName(0,(f.superIndex+1)%3)
+ const deck=$('#superDeck')
+ if(reset||deck.dataset.index!==String(f.superIndex)){
+  deck.dataset.index=f.superIndex
+  slots.forEach((b,n)=>{
+   b.setAttribute('aria-pressed',String(n===f.superIndex))
+   b.setAttribute('aria-label',(n+7)+' · '+battle.superName(0,n))
+   b.dataset.key=n+7
+  })
+  slots[0].querySelector('use').setAttribute('href',f.id?'#ice':'#fire')
+ }
+ deck.classList.toggle('ready',ready)
+ deck.classList.toggle('random',randomSuper)
  if(power.lastElementChild.textContent!==label)power.lastElementChild.textContent=label
  $('#burst').classList.toggle('standby',!escape)
  $('#spar').hidden=battle.practice!==10
- const drillName=['Miruje','Brzi','Niski hitac','Visoki hitac'][battle.spar]
+ const drillName=['Miruje','Brzi','Niski hitac','Visoki hitac','Blok'][battle.spar]
  if($('#spar').textContent!=='Rival · '+drillName)$('#spar').textContent='Rival · '+drillName
  $('#burst').hidden=!escape||f.spark<50||!!f.form;$('#form').hidden=!full||escape||f.lv<20;$('#ultimate').hidden=!full||escape||f.lv<50
  for(const key of ['quick','block','heavy']){
@@ -3445,6 +3674,8 @@ function start(drill=-1){
  battle=new Duel(hero,level,event,Math.random,profiles[hero]);earn=null
  if(drill>=0)battle.setPractice(drill)
  for(const field of ['spell','superIndex'])battle.f[0][field]=Math.trunc(clamp(get(field+hero,0),0,2))
+ rollAfter=null
+ if(randomSuper&&battle.cards)battle.f[0].superIndex=Math.floor(Math.random()*3)
  arena.start(battle);hintKey=''
  $('#side1 small').textContent=drill>=0?'TRENING':'CPU'
  clock=carry=intro=outro=0;stamp=0;refresh(true);enter('intro')
@@ -3457,11 +3688,13 @@ function resetInput(){
  all('#actions button').forEach(b=>b.classList.remove('pressed','charging'))
 }
 const guide=[
+ ['guard','Najava rivala','Žuto označava brzi napad, crveno jaki, a belo blok. Ispod boje piše odgovor. Nizak hitac preskoči, ispod visokog čučni.'],
+ ['move','Tajming','Kada vidiš SAD, unesi označeni potez pre isteka trake. Možeš i ranije dok traje zamah. Za smer i udarac koristi dva uzastopna unosa.'],
  ['punch','Brzi rafal','Tri puta brzo pritisni žutu kartu ili 1. Ako sva tri udarca pogode, protivnik je omamljen.'],
  ['guard','Talas iz garda','Drži Blok ili 3 dok ne piše PUSTI! Otpusti za niski vatreni ili ledeni talas. Troši još 3 EP.'],
  ['move','Nasumičan raspored','Uključi ga iznad pravila. Karte menjaju mesto po završetku akcije. Tasteri zadržavaju iste funkcije.'],
  ['fire','Magije · 4 / 5 / 6','Dodirni naziv magije za promenu. Prevuci ↓ pa → za bacanje ili pritisni broj. 4 pali ili zamrzava (3 EP). 5 usporava (2 EP). 6 obara niskim talasom (4 EP).'],
- ['bolt','Specijali · 7 / 8 / 9','7 šalje projektil, 8 je leteći udarac, 9 priziva oluju. Izaberi kružnom strelicom i aktiviraj na 100% dodirom naziva ili tasterom 0. Broj 7–9 odmah aktivira pun specijal.'],
+ ['bolt','Specijali · 7 / 8 / 9','7 šalje projektil, 8 je leteći udarac, 9 priziva oluju. Dodirni Hitac, Let ili Oluju za izbor. Na 100% isti dodir pokreće napad. Nasumičan izbor važi na početku i posle specijala. Taster 0 aktivira izabrani. Broj 7–9 odmah aktivira pun specijal.'],
  ['punch','Omamljivanje','Prati žuti korak. Pogodi celom serijom da omamiš rivala na 0,94 s. Možeš nastaviti i kad promašiš, ali gubiš omamljivanje.'],
  ['move','Jedan prst','Svaka strelica je jedno prevlačenje. Za ↑ pa Jaki prvo prevuci nagore, pusti i dodirni Jaki. Kombo možeš da uneseš i kada promašiš.'],
  ['smash','Težina udarca','Jak fizički pogodak nakratko usporava borbu. Posle pada zadrži Blok da podigneš gard čim ustaneš.'],
@@ -3509,27 +3742,53 @@ function coach(){
  const predicted=busy&&!l?battle.pathAfter(f,pending):null
  const suggest=battle.cards&&!l&&!busy&&!f.noticeTime&&!f.follow&&!f.stun&&!f.ice&&!f.knock&&!f.charge&&!f.attack&&!activeSpell(f)
  const route=l?.route??predicted?.route??(suggest?suggestedRoute(f):practice===11?0:practice===10?-1:practice)
- const at=l?.index??(predicted?predicted.index+f.buffer.length:0)
+ const at=l||predicted?(l||predicted).index+f.buffer.length:0
  const extra=at>=3&&route!==10,art=extra?{name:'Nastavi · '+f.combo+'×',seq:tailKeys}:route===10?blitz[f.id]:arts[f.id][route]
  const completed=battle.practiceWait>0&&(f.performed||f.specials)
  const idx=extra?at-3:completed?3:at
  const first=art?.seq[0],guided=!busy&&!l&&!completed&&idx===0&&variants[first]
- const armed=guided&&f.modTime>0&&first.startsWith(f.modifier),button=guided&&(first.endsWith('H')?'JAKI':'BRZI')
+ const armed=guided&&f.modTime>0&&first.startsWith(f.modifier),button=guided&&(first.endsWith('H')?(keyboardMode?'2 · JAKI':'JAKI'):(keyboardMode?'1 · BRZI':'BRZI'))
  const cue=guided?(armed?'✓ SADA '+button:keyboardMode?'PRITISNI '+directionKeys[first.slice(0,-1)]:'PREVUCI '+words[first.slice(0,-1)]):''
  const option=f.follow
- const note=f.wave>.05?(f.wave>=1?(f.ep<battle.cost(0,'heavy',null,'wave')?'TREBA 3 EP':'PUSTI BLOK'):f.id?'LEDENI TALAS':'VATRENI TALAS'):suggest?(cue||'Kombo · '+art.name):activeSpell(f)?(keyboardMode?'D ZA MAGIJU':'PREVUCI → ZA MAGIJU'):option&&!l?'NASTAVAK · 2 EP':completed?(f.performed?'TEHNIKA IZVEDENA':'USPEŠNO!'):f.noticeTime&&(!l||f.notice.includes('EP'))?f.notice:busy?(f.buffer.length?'ZAPAMĆENO · '+f.buffer.length:'NASTAVI NIZ'):l?art.name:cue|| (f.modTime>0&&['up','down'].includes(f.modifier)?(f.modifier==='up'?'SKOK ✓':'ČUČANJ ✓')+' · UDARI':'')|| (practice===1?'DODIRNI BLOK':practice===2?'DODIRNI JAKI':art?.name||'Slobodan trening')
- const show=!!(f.wave>.05||suggest||predicted||option||practice>=0&&practice!==10||l||f.noticeTime>0||f.modTime>0&&['up','down'].includes(f.modifier))
- const token=[keyboardMode,option?.title,show,route,idx,note,!!l,hero,!!busy].join('|')
+ const next=l||predicted?art?.seq[idx]:null
+ const direction=next==='in'||next==='out'
+ const command=direction?(keyboardMode?'PRITISNI '+directionKeys[next]:'PREVUCI '+words[next]):
+  next?(keyboardMode?directionKeys[next]+' · ':'')+words[next]:''
+ const committed=(busy||l)&&f.buffer.length>0&&(!next||f.buffer.length>=2)
+ const active=!!(l||predicted)&&!completed
+ const notice=f.noticeTime&&(!l||f.notice.includes('EP'))
+ const spell=activeSpell(f)
+ const accepted=f.modTime>0&&!busy&&!l&&!spell
+ const note=f.wave>.05?(f.wave>=1?(f.ep<battle.cost(0,'heavy',null,'wave')?'TREBA 3 EP':'PUSTI BLOK'):f.id?'LEDENI TALAS':'VATRENI TALAS'):
+  completed?(f.performed?'TEHNIKA IZVEDENA':'USPEŠNO!'):
+  notice?f.notice:
+  spell?(keyboardMode?'S ✓  D ZA MAGIJU':'↓ ✓  PREVUCI → ZA MAGIJU'):
+  committed?'✓ ZAPAMĆENO':
+  active&&command?(l?'SAD · ':'SLEDEĆE · ')+command:
+  option&&!l?'NASTAVAK · '+battle.cost(0,option.key,null,option.variant)+' EP':
+  busy?'✓ ZAPAMĆENO':
+  cue||(accepted?(keyboardMode?directionKeys[f.modifier]:words[f.modifier])+' ✓  UDARI':
+  suggest?'Kombo · '+art.name:practice===1?'DODIRNI BLOK':practice===2?'DODIRNI JAKI':art?.name||'Slobodan trening')
+ const show=!!(f.wave>.05||suggest||predicted||option||practice>=0&&practice!==10||l||f.noticeTime>0||f.modTime>0)
+ const timer=l&&f.buffer.length?null:l||option
+ const displaySteps=art&&f.wave<=.05&&!spell&&!notice&&!committed&&(!busy||!!predicted)&&!(completed&&practice===11)
+ const token=[keyboardMode,option?.title,show,route,idx,note,!!l,hero,!!busy,!!armed,!!displaySteps,!!timer].join('|')
  if(hintKey!==token){
   hintKey=token;tip.hidden=!show
-  all('#actions button').forEach(b=>b.classList.toggle('cue',l?.next===b.id||!!armed&&words[b.id].toUpperCase()===button))
-  $('#pad').classList.toggle('cue',l?.next==='in'||l?.next==='out')
+  const highlight=!notice&&!committed&&active?next:armed?first.endsWith('H')?'heavy':'quick':null
+  all('#actions button').forEach(b=>b.classList.toggle('cue',highlight===b.id))
+  $('#pad').classList.toggle('cue',highlight==='in'||highlight==='out')
   if(show){
-   tip.className=completed?'passed':f.noticeTime&&!l?'warning':''
-   tip.innerHTML='<b>'+note+'</b>'+(art&&f.wave<=.05&&!(completed&&practice===11)?'<div>'+sequence(extra?{seq:art.seq.slice(idx,idx+3)}:art,extra?0:idx,!!armed)+'</div>':'')+(option?'<strong>'+option.title+' · '+words[option.key]+'</strong>':'')+(l||option?'<i></i>':'')
+   tip.className=completed?'passed':notice?'warning':l?'live':''
+   tip.innerHTML='<b>'+note+'</b>'+(displaySteps?'<div>'+sequence(extra?{seq:art.seq.slice(idx,idx+3)}:art,extra?0:idx,!!armed)+'</div>':'')+(option?'<strong>'+option.title+' · '+words[option.key]+'</strong>':'')+(timer?'<i></i><small></small>':'')
   }
  }
- if(l||option){const timer=l||option;tip.style.setProperty('--time',timer.life/timer.max)}
+ if(timer&&show){
+  tip.style.setProperty('--time',timer.life/timer.max)
+  const value=(Math.ceil(timer.life*10)/10).toFixed(1).replace('.',',')+' s'
+  const counter=tip.querySelector('small')
+  if(counter.textContent!==value)counter.textContent=value
+ }
 }
 function tabs(moves){
  $('#guide').hidden=moves;$('#moves').hidden=!moves
@@ -3551,7 +3810,7 @@ function dialog(mode){
  const result=mode==='end',how=mode==='how'
  $('#bonus').hidden=!result;$('#tabs').hidden=result;$('#moves').hidden=true;$('.settings').hidden=false;if($('#offline'))$('#offline').hidden=!how
  $('#dialogTitle').textContent=how?'Kako se igra':result?['Pobeda!','Poraz','Nerešeno'][battle.winner<0?2:battle.winner]:'Pauza'
- $('#shuffle').hidden=result;renderShuffle()
+ $('#randomSuper').hidden=$('#shuffle').hidden=result;renderShuffle()
  $('#guide').hidden=result;$('#stats').hidden=!result;$('#close').hidden=result;$('#back').hidden=how
  $('#guide').innerHTML=guide.map(([k,label,words])=>'<div>'+icon(k)+'<p><b>'+label+'.</b> '+words+'</p></div>').join('')+
   '<small>Za 90 sekundi obori rivala ili sačuvaj veći procenat zdravlja. '+(keyboardMode?'A/D kratko za iskorak, drži za hod · W skok · S čučanj · S pa D magija · 1 brzi · 2 jaki (drži za punjenje) · 3 blok · 0 specijal · 4–6 magije · 7–9 specijali · E/R/F moći · Esc pauza. Rade i numerički tasteri, J, K, Space i Q.':'Izaberi težinu protivnika.')+'</small>'
@@ -3615,36 +3874,42 @@ const pad=$('#pad')
 let touchGuard=false
 function sparring(){
  if(battle.practice!==10)return
- battle.spar=(battle.spar+1)%4;battle.drillClock=1.3
+ battle.spar=(battle.spar+1)%5;battle.drillClock=1.3
  battle.cmd[1].walk=0
 }
 function setCharge(amount){
  const f=battle.f[0]
  f.charge=f.stun||f.knock||f.ice||f.attack||f.input||battle.practiceWait?0:amount
 }
+function useSpecial(){
+ if(battle.power(0,'special')&&randomSuper)rollAfter=battle.f[0].attack
+}
 function choose(field,index,activate=false){
  const f=battle.f[0]
  if(!battle.cards){battle.notice(0,'SLOBODAN TRENING');return}
- if(f.attack?.variant==='special'&&!f.attack.resolved)return
+ if(f.attack?.variant==='special'&&!f.attack.resolved){battle.notice(0,'SPECIJAL U TOKU');return}
  const spell=field==='spell'
  f[field]=index??(f[field]+1)%3
+ if(!spell)rollAfter=null
  save(field+hero,f[field])
  if(activate&&spell){battle.cast(0);return}
- if(activate&&f.spark>=100){battle.power(0,'special');return}
+ if(activate&&f.spark>=100){useSpecial();return}
  const tips=spell?[f.id?'ZAMRZAVA':'PALI','USPORAVA','OBARA']:['PROJEKTIL','LETEĆI UDARAC','OLUJA']
  battle.notice(0,(spell?battle.spellName():battle.superName())+' · '+tips[f[field]])
  f.noticeTime=1.2;sfx('ui')
 }
 function tapAction(key,ms=0){
  if(key==='magic')choose('spell')
- else if(key==='swapSuper')choose('superIndex')
+ else if(/^super[0-2]$/.test(key))choose('superIndex',Number(key.at(-1)),true)
+ else if(key==='special')useSpecial()
  else if(key==='spar')sparring()
  else if(key==='pause'||key==='pauseBtn')pause()
- else if(['special','form','burst','ultimate'].includes(key))battle.power(0,key)
+ else if(['form','burst','ultimate'].includes(key))battle.power(0,key)
  else if(key){lastPress=performance.now();battle.press(key,key==='heavy'?strength(ms):0)}
 }
 const gestures=new Swipes({
  revision:()=>battle.f[0].revision,
+ expects:sign=>battle.expectsDirection(sign),
  walk:axis,dash:sign=>battle.dash(0,sign),
  press:(key,down)=>$('#'+key)?.classList.toggle('pressed',down),
  vertical:sign=>battle.vertical(0,sign),
@@ -3683,6 +3948,7 @@ match.addEventListener('click',e=>{
 })
 const keyboard=new FightKeys({
  revision:()=>battle.f[0].revision,
+ expects:sign=>battle.expectsDirection(sign),
  spellReady:()=>activeSpell(battle.f[0]),
  vertical:sign=>battle.vertical(0,sign),
  dash:sign=>battle.dash(0,sign),
@@ -3692,7 +3958,7 @@ const keyboard=new FightKeys({
  press:(key,on)=>$('#'+key).classList.toggle('pressed',on),
  queue:(key,value)=>{lastPress=performance.now();battle.press(key,value)},
  spell:index=>choose('spell',index,true),special:index=>choose('superIndex',index,true),
- power:key=>battle.power(0,key)
+ power:key=>key==='special'?useSpecial():battle.power(0,key)
 })
 window.addEventListener('keydown',e=>{
  if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing)return
@@ -3719,6 +3985,10 @@ all('.audio').forEach(b=>b.onclick=()=>{sound=!sound;save('sound',+sound);icons(
 all('.screen').forEach(b=>b.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}icons()})
 all('.pick').forEach((b,i)=>b.onclick=()=>select(i))
 all('.settings .levels button').forEach((b,i)=>b.onclick=()=>{difficulty(i);sfx('ui')})
+$('#randomSuper').onclick=()=>{
+ randomSuper=!randomSuper;save('randomSuper',+randomSuper);renderShuffle();sfx('ui')
+ if(!randomSuper)rollAfter=null
+}
 $('#shuffle').onclick=()=>{
  shuffle=!shuffle;save('shuffle',+shuffle);renderShuffle();layoutCards(shuffle);sfx('ui')
  if(battle)deal=actionKeys.map(k=>battle.f[0].deck[k]).join('')

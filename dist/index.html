@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#080912">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>ISKRA • Dvoboj</title>
+<title>ISKRA • Dvoboj 6.5</title>
 <link rel="icon" href="art/iskra.svg">
 <link rel="preload" as="image" href="art/duel.webp">
 <link rel="preload" as="image" href="art/grad.webp">
@@ -78,7 +78,22 @@
         <button id="heavy" data-shortcut="2" aria-keyshortcuts="2" aria-label="Jaki napad"><svg><use href="#smash"/></svg><span>Jaki</span></button>
       </div>
     </div>
-    <div id="powers" hidden><button id="special" data-shortcut="0" aria-keyshortcuts="0"><svg><use href="#bolt"/></svg><span></span></button><button id="swapSuper" aria-label="Promeni specijal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 5v6h-6M4 19v-6h6M20 11a8 8 0 0 0-15-3m-1 5a8 8 0 0 0 15 3"/></svg></button><button id="burst">Oslobodi se</button><button id="form">Forma</button><button id="ultimate">Ultimate</button></div><button id="spar" hidden></button><div id="coach" hidden></div>
+    <div id="powers" hidden>
+      <div id="superDeck">
+        <div id="superSlots" role="group" aria-label="Izbor specijala">
+          <button id="super0" aria-keyshortcuts="7"><svg><use href="#fire"/></svg><span>Hitac</span></button>
+          <button id="super1" aria-keyshortcuts="8"><svg><use href="#kickIcon"/></svg><span>Let</span></button>
+          <button id="super2" aria-keyshortcuts="9"><svg><use href="#bolt"/></svg><span>Oluja</span></button>
+        </div>
+        <button id="special" data-shortcut="0" aria-keyshortcuts="0"><span></span></button>
+      </div>
+      <div id="extrasFight"><button id="burst">Oslobodi se</button><button id="form">Forma</button><button id="ultimate">Ultimate</button></div>
+    </div>
+    <div id="rivalRead">
+      <div id="threat" hidden><b></b><span></span><i></i></div>
+      <button id="spar" hidden></button>
+    </div>
+    <div id="coach" hidden></div>
     <div id="finisher" hidden><div></div><strong></strong></div>
     <div id="announcement" hidden><strong></strong><span></span></div>
   </section>
@@ -96,6 +111,7 @@
       <h2 id="dialogTitle">Kako se igra</h2>
       <div id="stats" hidden></div><div id="bonus" hidden></div>
       <div id="tabs" class="levels"><button id="basics">Pravila</button><button id="combos">Kombo trening</button></div>
+      <button id="randomSuper" aria-pressed="true"><span>Nasumičan sledeći specijal</span><b>Uključeno</b></button>
       <button id="shuffle" aria-pressed="false"><span>Nasumičan raspored karata</span><b>Isključeno</b></button>
       <div id="moves" hidden></div>
       <div id="guide"></div>

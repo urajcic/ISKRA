@@ -351,8 +351,8 @@ export class Arena{
      g.beginPath();g.arc(0,0,u*.86,-PI/2,PI*(f.wave*2-.5));g.lineWidth=u*.066
      g.strokeStyle=f.wave===1?'white':f.h.color;g.stroke()
     }
-    g.beginPath();g.arc(0,0,u*.697,0,2*PI);g.fillStyle='#69eaff33';g.fill();g.lineWidth=3;g.strokeStyle='#acfaff';g.stroke()
-    g.beginPath();g.arc(0,0,u*.776,-1.18,1.18);g.strokeStyle='#51d6ff';g.stroke();g.restore()
+    g.beginPath();g.arc(0,0,u*.697,0,2*PI);g.fillStyle=dir<0?'#ffffff50':'#69eaff33';g.fill();g.lineWidth=dir<0?5:3;g.strokeStyle=dir<0?'#ffffff':'#acfaff';g.stroke()
+    g.beginPath();g.arc(0,0,u*.776,-1.18,1.18);g.strokeStyle=dir<0?'#ffffff':'#51d6ff';g.stroke();g.restore()
    }
    if(f.ice>0){
     const [cx,cy]=this.point(f.x,.05)
@@ -475,6 +475,13 @@ export class Arena{
      streak(g,0,j*u*.104,.416*u,0,.087*u,f.h.light)
     }
     glow(g,0,0,.25*u,'#ffffff');g.restore()
+    if(dir<0&&a.shot!=null){
+     // The elemental core keeps its own colour. A contrasting rim carries attack priority.
+     const radius=Math.max(14,u*(superMove?.71:.44))
+     g.save();g.beginPath();g.arc(sx,sy,radius,0,2*PI)
+     g.lineWidth=7;g.strokeStyle='#130f20';g.stroke()
+     g.lineWidth=4;g.strokeStyle=a.key==='quick'?'#ffdf21':'#ff3727';g.stroke();g.restore()
+    }
    }
    if(style==='upper'||style==='ram'){
     const q=clamp(a.t/a.wind)
@@ -490,14 +497,11 @@ export class Arena{
    if(!a.resolved){
     const heavy=a.key==='heavy',p=a.t/a.wind
     g.save();g.globalAlpha=.47;glow(g,x-dir*.3*u,y-.237*u,u*(.15+p*.5),heavy?'#ff5b28':'#ffc92a');g.restore()
-    if(f.dir===-1&&this.spot<.08){
-     const sz=clamp(.22*u,18,33),xx=clamp(x+u*.27,sz*1.42,w-sz*1.47),yy=Math.max(.195*h,y-u*1.085)
-     g.save();g.translate(xx,yy);g.transform(1,0,-.14,1,0,0)
-     g.fillStyle='#0b0a16';g.fillRect(-sz*1.36,-sz*.99,sz*2.72,sz*1.42)
-     g.fillStyle=heavy?'#ff5937':'#ffda31';g.fillRect(-sz*1.27,-sz*.922,sz*2.54,sz*1.075)
-     g.fillRect(-sz*1.27,sz*.235,sz*2.54*p,sz*.11)
-     g.font='800 '+sz+'px barlow-condensed,sans-serif';g.textAlign='center';g.fillStyle=heavy?'white':'#110d17'
-     g.fillText(style==='shard'?(a.wind-a.t+Math.max(0,this.d.distance-1.63)/(a.move.speed||11)>.46&&a.shot==null?(a.move.height==='high'?'VISOK':'NIZAK'):a.move.height==='high'?'↓ DOLE':'↑ SKOK'):heavy?'JAKI':'BRZI',0,-sz*.036,sz*2.27);g.restore()
+    if(dir<0&&this.spot<.08){
+     const sz=clamp(.14*u,11,22),xx=clamp(x,sz*1.5,w-sz*1.5),yy=Math.max(.26*h,y-u*.98)
+     g.save();g.translate(xx,yy)
+     g.beginPath();g.moveTo(-sz,-sz*.6);g.lineTo(sz,-sz*.6);g.lineTo(0,sz*.38);g.closePath()
+     g.lineWidth=3;g.strokeStyle='#0a0b14';g.stroke();g.fillStyle=heavy?'#ff382c':'#ffe031';g.fill();g.restore()
     }
    }
    if(style==='shard')continue

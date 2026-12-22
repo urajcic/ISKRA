@@ -13,6 +13,8 @@ let phase='pick',battle,arena,clock=0,intro=0,outro=0,carry=0,stamp=0,raf=0,fram
 let horizontal=0,keyboardMode=matchMedia("(pointer:fine)").matches
 const sfx=(...a)=>{if(sound)play(...a)}
 let shuffle=!!get('shuffle',0),deal='',lastPress=0
+let randomSuper=!!get('randomSuper',1),rollAfter=null
+const slots=all('#superSlots button')
 const actionKeys=['quick','heavy','block']
 function layoutCards(randomize){
  const order=[...actionKeys].sort((a,b)=>$('#'+a).offsetLeft-$('#'+b).offsetLeft)
@@ -30,6 +32,9 @@ function shuffleAfterMove(f,reset){
  layoutCards(true);deal=signature
 }
 function renderShuffle(){
+ const mode=$('#randomSuper')
+ mode.setAttribute('aria-pressed',String(randomSuper))
+ mode.querySelector('b').textContent=randomSuper?'Uključeno':'Isključeno'
  const button=$('#shuffle')
  button.setAttribute('aria-pressed',String(shuffle))
  button.querySelector('b').textContent=shuffle?'Uključeno':'Isključeno'
@@ -114,6 +119,24 @@ const hud=[0,1].map(i=>{
  const element=$('#side'+i),find=s=>element.querySelector(s)
  return {element,title:find('strong'),points:find('b'),hp:find('em'),lag:find('i'),energy:find('.energy i'),spark:find('.spark i'),units:find('.units')}
 })
+function showThreat(){
+ const warning=battle.warning(),el=$('#threat')
+ el.hidden=!warning
+ const signal=warning?.key||''
+ if(match.dataset.signal!==signal)match.dataset.signal=signal
+ if(!warning)return
+ const {key,label,answer,remaining,wait}=warning
+ const hint=answer==='up'?'Skok ↑':answer==='down'?'Čučni ↓':answer==='out'?'Izmak ←':words[answer]
+ const response=!answer?'Specijal':(wait?'Pripremi ':'')+hint+(keyboardMode?' · '+directionKeys[answer]:'')
+ const token=label+response
+ if(el.dataset.state!==token){
+  el.dataset.state=token;el.className=key
+  el.querySelector('b').innerHTML=icon(symbols[key])+label
+  el.querySelector('span').textContent=response
+ }
+ el.style.setProperty('--remaining',remaining)
+ el.classList.toggle('timed',key!=='block')
+}
 function refresh(reset=false){
  for(const [i,f] of battle.f.entries()){
   const b=hud[i]
@@ -128,6 +151,11 @@ function refresh(reset=false){
  match.classList.toggle('cinematic',battle.f.some(x=>x.attack?.variant==='special'&&x.attack.t<x.attack.wind))
  const f=battle.f[0],full=f.spark>=100&&!f.form,escape=f.stun>0||f.knock>0||f.ice>0
  $('#powers').hidden=!battle.cards||phase==='outro'
+ if(rollAfter&&f.attack!==rollAfter){
+  if(randomSuper&&rollAfter.move.kind===f.superIndex)battle.rollSpecial()
+  rollAfter=null
+ }
+ showThreat()
  shuffleAfterMove(f,reset)
  const magic=$('#magic'),spell=battle.spellName()
  magic.hidden=!battle.cards
@@ -156,11 +184,22 @@ function refresh(reset=false){
  power.style.setProperty('--power',Math.floor(f.spark)+'%')
  const label=battle.superName()+' · '+(full?(ready?'Spremno':'Sačekaj'):Math.floor(f.spark)+'%')
  power.dataset.slot=7+f.superIndex
- $('#swapSuper').title='Sledeći specijal · '+battle.superName(0,(f.superIndex+1)%3)
+ const deck=$('#superDeck')
+ if(reset||deck.dataset.index!==String(f.superIndex)){
+  deck.dataset.index=f.superIndex
+  slots.forEach((b,n)=>{
+   b.setAttribute('aria-pressed',String(n===f.superIndex))
+   b.setAttribute('aria-label',(n+7)+' · '+battle.superName(0,n))
+   b.dataset.key=n+7
+  })
+  slots[0].querySelector('use').setAttribute('href',f.id?'#ice':'#fire')
+ }
+ deck.classList.toggle('ready',ready)
+ deck.classList.toggle('random',randomSuper)
  if(power.lastElementChild.textContent!==label)power.lastElementChild.textContent=label
  $('#burst').classList.toggle('standby',!escape)
  $('#spar').hidden=battle.practice!==10
- const drillName=['Miruje','Brzi','Niski hitac','Visoki hitac'][battle.spar]
+ const drillName=['Miruje','Brzi','Niski hitac','Visoki hitac','Blok'][battle.spar]
  if($('#spar').textContent!=='Rival · '+drillName)$('#spar').textContent='Rival · '+drillName
  $('#burst').hidden=!escape||f.spark<50||!!f.form;$('#form').hidden=!full||escape||f.lv<20;$('#ultimate').hidden=!full||escape||f.lv<50
  for(const key of ['quick','block','heavy']){
@@ -191,6 +230,8 @@ function start(drill=-1){
  battle=new Duel(hero,level,event,Math.random,profiles[hero]);earn=null
  if(drill>=0)battle.setPractice(drill)
  for(const field of ['spell','superIndex'])battle.f[0][field]=Math.trunc(clamp(get(field+hero,0),0,2))
+ rollAfter=null
+ if(randomSuper&&battle.cards)battle.f[0].superIndex=Math.floor(Math.random()*3)
  arena.start(battle);hintKey=''
  $('#side1 small').textContent=drill>=0?'TRENING':'CPU'
  clock=carry=intro=outro=0;stamp=0;refresh(true);enter('intro')
@@ -203,11 +244,13 @@ function resetInput(){
  all('#actions button').forEach(b=>b.classList.remove('pressed','charging'))
 }
 const guide=[
+ ['guard','Najava rivala','Žuto označava brzi napad, crveno jaki, a belo blok. Ispod boje piše odgovor. Nizak hitac preskoči, ispod visokog čučni.'],
+ ['move','Tajming','Kada vidiš SAD, unesi označeni potez pre isteka trake. Možeš i ranije dok traje zamah. Za smer i udarac koristi dva uzastopna unosa.'],
  ['punch','Brzi rafal','Tri puta brzo pritisni žutu kartu ili 1. Ako sva tri udarca pogode, protivnik je omamljen.'],
  ['guard','Talas iz garda','Drži Blok ili 3 dok ne piše PUSTI! Otpusti za niski vatreni ili ledeni talas. Troši još 3 EP.'],
  ['move','Nasumičan raspored','Uključi ga iznad pravila. Karte menjaju mesto po završetku akcije. Tasteri zadržavaju iste funkcije.'],
  ['fire','Magije · 4 / 5 / 6','Dodirni naziv magije za promenu. Prevuci ↓ pa → za bacanje ili pritisni broj. 4 pali ili zamrzava (3 EP). 5 usporava (2 EP). 6 obara niskim talasom (4 EP).'],
- ['bolt','Specijali · 7 / 8 / 9','7 šalje projektil, 8 je leteći udarac, 9 priziva oluju. Izaberi kružnom strelicom i aktiviraj na 100% dodirom naziva ili tasterom 0. Broj 7–9 odmah aktivira pun specijal.'],
+ ['bolt','Specijali · 7 / 8 / 9','7 šalje projektil, 8 je leteći udarac, 9 priziva oluju. Dodirni Hitac, Let ili Oluju za izbor. Na 100% isti dodir pokreće napad. Nasumičan izbor važi na početku i posle specijala. Taster 0 aktivira izabrani. Broj 7–9 odmah aktivira pun specijal.'],
  ['punch','Omamljivanje','Prati žuti korak. Pogodi celom serijom da omamiš rivala na 0,94 s. Možeš nastaviti i kad promašiš, ali gubiš omamljivanje.'],
  ['move','Jedan prst','Svaka strelica je jedno prevlačenje. Za ↑ pa Jaki prvo prevuci nagore, pusti i dodirni Jaki. Kombo možeš da uneseš i kada promašiš.'],
  ['smash','Težina udarca','Jak fizički pogodak nakratko usporava borbu. Posle pada zadrži Blok da podigneš gard čim ustaneš.'],
@@ -255,27 +298,53 @@ function coach(){
  const predicted=busy&&!l?battle.pathAfter(f,pending):null
  const suggest=battle.cards&&!l&&!busy&&!f.noticeTime&&!f.follow&&!f.stun&&!f.ice&&!f.knock&&!f.charge&&!f.attack&&!activeSpell(f)
  const route=l?.route??predicted?.route??(suggest?suggestedRoute(f):practice===11?0:practice===10?-1:practice)
- const at=l?.index??(predicted?predicted.index+f.buffer.length:0)
+ const at=l||predicted?(l||predicted).index+f.buffer.length:0
  const extra=at>=3&&route!==10,art=extra?{name:'Nastavi · '+f.combo+'×',seq:tailKeys}:route===10?blitz[f.id]:arts[f.id][route]
  const completed=battle.practiceWait>0&&(f.performed||f.specials)
  const idx=extra?at-3:completed?3:at
  const first=art?.seq[0],guided=!busy&&!l&&!completed&&idx===0&&variants[first]
- const armed=guided&&f.modTime>0&&first.startsWith(f.modifier),button=guided&&(first.endsWith('H')?'JAKI':'BRZI')
+ const armed=guided&&f.modTime>0&&first.startsWith(f.modifier),button=guided&&(first.endsWith('H')?(keyboardMode?'2 · JAKI':'JAKI'):(keyboardMode?'1 · BRZI':'BRZI'))
  const cue=guided?(armed?'✓ SADA '+button:keyboardMode?'PRITISNI '+directionKeys[first.slice(0,-1)]:'PREVUCI '+words[first.slice(0,-1)]):''
  const option=f.follow
- const note=f.wave>.05?(f.wave>=1?(f.ep<battle.cost(0,'heavy',null,'wave')?'TREBA 3 EP':'PUSTI BLOK'):f.id?'LEDENI TALAS':'VATRENI TALAS'):suggest?(cue||'Kombo · '+art.name):activeSpell(f)?(keyboardMode?'D ZA MAGIJU':'PREVUCI → ZA MAGIJU'):option&&!l?'NASTAVAK · 2 EP':completed?(f.performed?'TEHNIKA IZVEDENA':'USPEŠNO!'):f.noticeTime&&(!l||f.notice.includes('EP'))?f.notice:busy?(f.buffer.length?'ZAPAMĆENO · '+f.buffer.length:'NASTAVI NIZ'):l?art.name:cue|| (f.modTime>0&&['up','down'].includes(f.modifier)?(f.modifier==='up'?'SKOK ✓':'ČUČANJ ✓')+' · UDARI':'')|| (practice===1?'DODIRNI BLOK':practice===2?'DODIRNI JAKI':art?.name||'Slobodan trening')
- const show=!!(f.wave>.05||suggest||predicted||option||practice>=0&&practice!==10||l||f.noticeTime>0||f.modTime>0&&['up','down'].includes(f.modifier))
- const token=[keyboardMode,option?.title,show,route,idx,note,!!l,hero,!!busy].join('|')
+ const next=l||predicted?art?.seq[idx]:null
+ const direction=next==='in'||next==='out'
+ const command=direction?(keyboardMode?'PRITISNI '+directionKeys[next]:'PREVUCI '+words[next]):
+  next?(keyboardMode?directionKeys[next]+' · ':'')+words[next]:''
+ const committed=(busy||l)&&f.buffer.length>0&&(!next||f.buffer.length>=2)
+ const active=!!(l||predicted)&&!completed
+ const notice=f.noticeTime&&(!l||f.notice.includes('EP'))
+ const spell=activeSpell(f)
+ const accepted=f.modTime>0&&!busy&&!l&&!spell
+ const note=f.wave>.05?(f.wave>=1?(f.ep<battle.cost(0,'heavy',null,'wave')?'TREBA 3 EP':'PUSTI BLOK'):f.id?'LEDENI TALAS':'VATRENI TALAS'):
+  completed?(f.performed?'TEHNIKA IZVEDENA':'USPEŠNO!'):
+  notice?f.notice:
+  spell?(keyboardMode?'S ✓  D ZA MAGIJU':'↓ ✓  PREVUCI → ZA MAGIJU'):
+  committed?'✓ ZAPAMĆENO':
+  active&&command?(l?'SAD · ':'SLEDEĆE · ')+command:
+  option&&!l?'NASTAVAK · '+battle.cost(0,option.key,null,option.variant)+' EP':
+  busy?'✓ ZAPAMĆENO':
+  cue||(accepted?(keyboardMode?directionKeys[f.modifier]:words[f.modifier])+' ✓  UDARI':
+  suggest?'Kombo · '+art.name:practice===1?'DODIRNI BLOK':practice===2?'DODIRNI JAKI':art?.name||'Slobodan trening')
+ const show=!!(f.wave>.05||suggest||predicted||option||practice>=0&&practice!==10||l||f.noticeTime>0||f.modTime>0)
+ const timer=l&&f.buffer.length?null:l||option
+ const displaySteps=art&&f.wave<=.05&&!spell&&!notice&&!committed&&(!busy||!!predicted)&&!(completed&&practice===11)
+ const token=[keyboardMode,option?.title,show,route,idx,note,!!l,hero,!!busy,!!armed,!!displaySteps,!!timer].join('|')
  if(hintKey!==token){
   hintKey=token;tip.hidden=!show
-  all('#actions button').forEach(b=>b.classList.toggle('cue',l?.next===b.id||!!armed&&words[b.id].toUpperCase()===button))
-  $('#pad').classList.toggle('cue',l?.next==='in'||l?.next==='out')
+  const highlight=!notice&&!committed&&active?next:armed?first.endsWith('H')?'heavy':'quick':null
+  all('#actions button').forEach(b=>b.classList.toggle('cue',highlight===b.id))
+  $('#pad').classList.toggle('cue',highlight==='in'||highlight==='out')
   if(show){
-   tip.className=completed?'passed':f.noticeTime&&!l?'warning':''
-   tip.innerHTML='<b>'+note+'</b>'+(art&&f.wave<=.05&&!(completed&&practice===11)?'<div>'+sequence(extra?{seq:art.seq.slice(idx,idx+3)}:art,extra?0:idx,!!armed)+'</div>':'')+(option?'<strong>'+option.title+' · '+words[option.key]+'</strong>':'')+(l||option?'<i></i>':'')
+   tip.className=completed?'passed':notice?'warning':l?'live':''
+   tip.innerHTML='<b>'+note+'</b>'+(displaySteps?'<div>'+sequence(extra?{seq:art.seq.slice(idx,idx+3)}:art,extra?0:idx,!!armed)+'</div>':'')+(option?'<strong>'+option.title+' · '+words[option.key]+'</strong>':'')+(timer?'<i></i><small></small>':'')
   }
  }
- if(l||option){const timer=l||option;tip.style.setProperty('--time',timer.life/timer.max)}
+ if(timer&&show){
+  tip.style.setProperty('--time',timer.life/timer.max)
+  const value=(Math.ceil(timer.life*10)/10).toFixed(1).replace('.',',')+' s'
+  const counter=tip.querySelector('small')
+  if(counter.textContent!==value)counter.textContent=value
+ }
 }
 function tabs(moves){
  $('#guide').hidden=moves;$('#moves').hidden=!moves
@@ -297,7 +366,7 @@ function dialog(mode){
  const result=mode==='end',how=mode==='how'
  $('#bonus').hidden=!result;$('#tabs').hidden=result;$('#moves').hidden=true;$('.settings').hidden=false;if($('#offline'))$('#offline').hidden=!how
  $('#dialogTitle').textContent=how?'Kako se igra':result?['Pobeda!','Poraz','Nerešeno'][battle.winner<0?2:battle.winner]:'Pauza'
- $('#shuffle').hidden=result;renderShuffle()
+ $('#randomSuper').hidden=$('#shuffle').hidden=result;renderShuffle()
  $('#guide').hidden=result;$('#stats').hidden=!result;$('#close').hidden=result;$('#back').hidden=how
  $('#guide').innerHTML=guide.map(([k,label,words])=>'<div>'+icon(k)+'<p><b>'+label+'.</b> '+words+'</p></div>').join('')+
   '<small>Za 90 sekundi obori rivala ili sačuvaj veći procenat zdravlja. '+(keyboardMode?'A/D kratko za iskorak, drži za hod · W skok · S čučanj · S pa D magija · 1 brzi · 2 jaki (drži za punjenje) · 3 blok · 0 specijal · 4–6 magije · 7–9 specijali · E/R/F moći · Esc pauza. Rade i numerički tasteri, J, K, Space i Q.':'Izaberi težinu protivnika.')+'</small>'
@@ -361,36 +430,42 @@ const pad=$('#pad')
 let touchGuard=false
 function sparring(){
  if(battle.practice!==10)return
- battle.spar=(battle.spar+1)%4;battle.drillClock=1.3
+ battle.spar=(battle.spar+1)%5;battle.drillClock=1.3
  battle.cmd[1].walk=0
 }
 function setCharge(amount){
  const f=battle.f[0]
  f.charge=f.stun||f.knock||f.ice||f.attack||f.input||battle.practiceWait?0:amount
 }
+function useSpecial(){
+ if(battle.power(0,'special')&&randomSuper)rollAfter=battle.f[0].attack
+}
 function choose(field,index,activate=false){
  const f=battle.f[0]
  if(!battle.cards){battle.notice(0,'SLOBODAN TRENING');return}
- if(f.attack?.variant==='special'&&!f.attack.resolved)return
+ if(f.attack?.variant==='special'&&!f.attack.resolved){battle.notice(0,'SPECIJAL U TOKU');return}
  const spell=field==='spell'
  f[field]=index??(f[field]+1)%3
+ if(!spell)rollAfter=null
  save(field+hero,f[field])
  if(activate&&spell){battle.cast(0);return}
- if(activate&&f.spark>=100){battle.power(0,'special');return}
+ if(activate&&f.spark>=100){useSpecial();return}
  const tips=spell?[f.id?'ZAMRZAVA':'PALI','USPORAVA','OBARA']:['PROJEKTIL','LETEĆI UDARAC','OLUJA']
  battle.notice(0,(spell?battle.spellName():battle.superName())+' · '+tips[f[field]])
  f.noticeTime=1.2;sfx('ui')
 }
 function tapAction(key,ms=0){
  if(key==='magic')choose('spell')
- else if(key==='swapSuper')choose('superIndex')
+ else if(/^super[0-2]$/.test(key))choose('superIndex',Number(key.at(-1)),true)
+ else if(key==='special')useSpecial()
  else if(key==='spar')sparring()
  else if(key==='pause'||key==='pauseBtn')pause()
- else if(['special','form','burst','ultimate'].includes(key))battle.power(0,key)
+ else if(['form','burst','ultimate'].includes(key))battle.power(0,key)
  else if(key){lastPress=performance.now();battle.press(key,key==='heavy'?strength(ms):0)}
 }
 const gestures=new Swipes({
  revision:()=>battle.f[0].revision,
+ expects:sign=>battle.expectsDirection(sign),
  walk:axis,dash:sign=>battle.dash(0,sign),
  press:(key,down)=>$('#'+key)?.classList.toggle('pressed',down),
  vertical:sign=>battle.vertical(0,sign),
@@ -429,6 +504,7 @@ match.addEventListener('click',e=>{
 })
 const keyboard=new FightKeys({
  revision:()=>battle.f[0].revision,
+ expects:sign=>battle.expectsDirection(sign),
  spellReady:()=>activeSpell(battle.f[0]),
  vertical:sign=>battle.vertical(0,sign),
  dash:sign=>battle.dash(0,sign),
@@ -438,7 +514,7 @@ const keyboard=new FightKeys({
  press:(key,on)=>$('#'+key).classList.toggle('pressed',on),
  queue:(key,value)=>{lastPress=performance.now();battle.press(key,value)},
  spell:index=>choose('spell',index,true),special:index=>choose('superIndex',index,true),
- power:key=>battle.power(0,key)
+ power:key=>key==='special'?useSpecial():battle.power(0,key)
 })
 window.addEventListener('keydown',e=>{
  if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing)return
@@ -465,6 +541,10 @@ all('.audio').forEach(b=>b.onclick=()=>{sound=!sound;save('sound',+sound);icons(
 all('.screen').forEach(b=>b.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}icons()})
 all('.pick').forEach((b,i)=>b.onclick=()=>select(i))
 all('.settings .levels button').forEach((b,i)=>b.onclick=()=>{difficulty(i);sfx('ui')})
+$('#randomSuper').onclick=()=>{
+ randomSuper=!randomSuper;save('randomSuper',+randomSuper);renderShuffle();sfx('ui')
+ if(!randomSuper)rollAfter=null
+}
 $('#shuffle').onclick=()=>{
  shuffle=!shuffle;save('shuffle',+shuffle);renderShuffle();layoutCards(shuffle);sfx('ui')
  if(battle)deal=actionKeys.map(k=>battle.f[0].deck[k]).join('')

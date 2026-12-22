@@ -13,8 +13,14 @@ U meniju **Moj heroj → Špil** vidiš 12 karata svog heroja, njihove cene i ef
 - Počni sa distance. Preskoči niski projektil, čučni ispod visokog. Na treningu dodiruj **Rival** za mirovanje, brzi napad, niski ili visoki projektil.
 - Pokušaj iz blizine da pogodiš Metlom. Dodirni tirkizno označeni Jaki za lansiranje, zatim Brzi dok je protivnik u vazduhu. Ako Gavran zaledi protivnika u blizini, može da razbije led jakim udarcem. Svaki od ovih nastavaka košta 2 EP u duelu.
 - Gard traje 1,12 s, Kontra vraća 4 dodatna poena štete, Štit traje 1,55 s. Četvrta odbrana Vuku daje 12% Iskre, a Gavranu 2 EP pri uspešnoj kontri. Posle 1,12 s držanja blok troši 1,3 EP u sekundi.
-- Kada primaš udarce, za 50% Iskre možeš prekinuti seriju. Na 100% dodirni Specijal ili pritisni Q za Solarni prasak ili Ledenu kometu. Slobodni trening automatski vraća Iskru.
+- Kada primaš udarce, za 50% Iskre možeš prekinuti seriju. Na 100% dodirni Specijal ili pritisni Q za izabrani specijal. Slobodni trening automatski vraća Iskru.
 - CPU prati kategorije poslednjih osam poteza u jednom meču. Na višim težinama češće odgovara na navike, ali može i da pogreši.
+
+## 6.5 · Najava napada i kombinacije
+
+Kada se ivice ekrana oboje, pogledaj simbol i odgovor uz odbrojavanje. Žuto označava brzi napad koji možeš da blokiraš. Crveno najavljuje jaki udarac koji prekidaš brzim. Belo označava blok koji probijaš jakim. Prsten prati projektil do pogotka. U slobodnom treningu izaberi **Rival → Blok** za vežbu probijanja garda.
+
+Prati oznake **SAD** i **SLEDEĆE**. Za dugme imaš osnovnih 0,95 s, a za smer 1,2 s. U treningu imaš 70% više vremena. Svaku strelicu unesi kao zaseban potez prstom ili kratak pritisak na odgovarajuću strelicu ili WASD. Za usmereni napad možeš pritisnuti udarac i dok otpuštaš smer.
 
 ## 6.4 · Pokret i pogodak
 
@@ -24,11 +30,11 @@ Kamera prati razmak i širi kadar pri padu. Jak fizički pogodak u duelu ili slo
 
 ## Kontrole od verzije 6.3
 
-Na telefonu dodirni naziv magije iznad komande za kretanje da promeniš njen tip. Bacaš je sa ↓ pa →. Specijal menjaš kružnom strelicom pored imena, a na 100% dodirni ime za aktivaciju. Izbor se pamti posebno za svakog heroja u tom pregledaču.
+Na telefonu dodirni naziv magije iznad komande za kretanje da promeniš njen tip. Bacaš je sa ↓ pa →. Dodirni **Hitac**, **Let** ili **Oluja** za izbor specijala. Na 100% isti dodir odmah pokreće taj potez. Opcija **Nasumičan sledeći specijal** podrazumevano bira početni specijal i sledeći posle upotrebe. Isključi je u pravilima ili na pauzi ako želiš da zadržiš svoj izbor.
 
 | Broj | Potez | Efekat |
 |---|---|---|
-| 1 × 3 | Gromoviti ili Ledeni rafal | Tri pritiska sa najviše 310 ms razmaka. Celi niz omamljuje na 0,94 s. |
+| 1 × 3 | Gromoviti ili Ledeni rafal | Tri pritiska sa najviše 390 ms razmaka. Celi niz omamljuje na 0,94 s. |
 | Drži 3 | Vatreni ili ledeni talas | Puni se 1,2 s u gardu. Pusti na znak PUSTI. Košta još 3 EP posle cene garda. |
 | 4 | Vatrena kugla ili Ledena strela | Pali ili zamrzava, 3 EP |
 | 5 | Žar ili Inje | Brz projektil koji usporava, 2 EP |

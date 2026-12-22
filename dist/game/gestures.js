@@ -26,23 +26,23 @@ export class Swipes{
   const dx=x-p.x,dy=y-p.y
   if(p.vertical||p.consumed)return
   if(!p.swipe){
-   if(Math.abs(dx)<22||Math.abs(dx)<Math.abs(dy)){
-    if(Math.abs(dy)>24){
+   if(Math.abs(dx)<20||Math.abs(dx)<Math.abs(dy)){
+    if(Math.abs(dy)>=20){
      this.cancelAction(p);p.action=null;p.vertical=true
      if(this.owner===id){this.io.walk(0);this.owner=null}
-     if(at-p.at<720)this.io.vertical?.(Math.sign(dy))
+     if(at-p.at<850)this.io.vertical?.(Math.sign(dy))
     }
     return
    }
    this.cancelAction(p);p.swipe=true
    if(this.owner===null)this.owner=id
   }
-  if(this.owner!==id)return
   const displacement=x-p.origin,sign=Math.sign(displacement)
-  if(!p.dir&&Math.abs(displacement)>=26&&at-p.at<445){
+  if(!p.dir&&Math.abs(displacement)>=20&&(at-p.at<445||this.io.expects?.(sign))){
    p.dir=sign
-   if(this.io.dash(sign)==='spell'){p.consumed=true;this.io.walk(0);return}
+   if(this.io.dash(sign)==='spell'){p.consumed=true;if(this.owner===id)this.io.walk(0);return}
   }
+  if(this.owner!==id)return
   if(Math.abs(displacement)>46)p.origin=x-sign*46
   p.axis=Math.abs(displacement)<6?0:Math.max(-1,Math.min(1,displacement/32))
   this.io.walk(p.axis)
@@ -57,7 +57,10 @@ export class Swipes{
   if(!p)return
   if(!cancel)this.move(id,x,y,at)
   this.pointers.delete(id)
-  if(this.owner===id){this.owner=null;this.io.walk(0)}
+  if(this.owner===id){
+   if(!cancel&&p.action==='pad'&&!p.swipe&&Math.abs(p.axis)>.36&&at-p.at<180)this.io.dash(Math.sign(p.axis))
+   this.owner=null;this.io.walk(0)
+  }
   if(p.guard){this.io.hold(false,cancel);p.guard=false}
   else if(!cancel&&!p.swipe&&p.action&&p.action!=='pad'&&(p.action!=='heavy'||p.revision===this.io.revision?.()))this.io.tap(p.action,at-p.at)
   this.cancelAction(p)
@@ -71,7 +74,7 @@ export class Swipes{
 // Track physical keys separately, so overlapping aliases release the action only once.
 const bindings={
  KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',
- ArrowUp:'up',ArrowDown:'down',ArrowLeft:'back',ArrowRight:'forward',
+ ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',
  Digit1:'quick',Numpad1:'quick',KeyJ:'quick',
  Digit2:'heavy',Numpad2:'heavy',KeyK:'heavy',
  Digit3:'block',Numpad3:'block',Space:'block',
@@ -107,11 +110,18 @@ export class FightKeys{
   const io=this.io,p={at,revision:io.revision()}
   this.held.set(action,p)
   if(action==='up'||action==='down')io.vertical(action==='up'?-1:1)
-  else if(action==='back'||action==='forward')io.dash(action==='back'?-1:1)
   else if(action==='right'||action==='left'){
-   // Resolve the spell immediately, even if D is held through the cast.
-   if(action==='right'&&io.spellReady())p.consumed=io.dash(1)==='spell'
+   // Commit an expected direction on keydown. A held key otherwise stays a walk.
+   const sign=action==='right'?1:-1
+   if((sign>0&&io.spellReady?.())||io.expects?.(sign)){
+    p.consumed=!!io.dash(sign)
+   }
   }else if(['quick','heavy','block'].includes(action)){
+   // Preserve order when the next key arrives just before A/D keyup.
+   const key=this.held.has('right')?'right':'left',dir=this.held.get(key)
+   if(dir&&!dir.consumed&&!dir.walked&&dir.revision===io.revision()){
+    dir.consumed=true;io.dash(key==='right'?1:-1)
+   }
    io.press(action,true)
    if(action==='block')io.guard(true)
    if(action!=='heavy')io.queue(action)
@@ -125,7 +135,9 @@ export class FightKeys{
   if(heavy&&heavy.revision===this.io.revision())this.io.charge(strength(at-heavy.at))
   const walking=key=>{
    const p=this.held.get(key)
-   return !!p&&!p.consumed&&at-p.at>=155
+   if(!p||p.consumed||at-p.at<155)return false
+   p.walked=true
+   return true
   }
   const axis=Number(walking('right'))-Number(walking('left'))
   if(axis!==this.axis){this.axis=axis;this.io.walk(axis)}
@@ -142,7 +154,7 @@ export class FightKeys{
   if(action==='block')io.guard(false)
   if(['quick','heavy','block'].includes(action))io.press(action,false)
   if(action==='left'||action==='right'){
-   if(!p.consumed&&at-p.at<155&&p.revision===io.revision())io.dash(action==='right'?1:-1)
+   if(!p.consumed&&!p.walked&&at-p.at<360&&p.revision===io.revision())io.dash(action==='right'?1:-1)
    this.check(at)
   }
   return true

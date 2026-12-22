@@ -1,4 +1,12 @@
-# ISKRA · 6.4
+# ISKRA · 6.5
+
+Rivalov potez ima najavu preko ekrana, boju, simbol, odbrojavanje i predlog odbrane. Hitac, Let i Oluja imaju zasebnu dugmad. Nasumičan sledeći specijal može da se isključi nezavisno od mešanja karata.
+
+Produženo je vreme za unos kombinacija. Prikaz pokazuje trenutnu i narednu komandu. Popravljeni su unos smera neposredno pre udarca i registracija drugog palca. Za rafal su dozvoljeni razmaci do 390 ms.
+
+U pregledaču su provereni prikazi 844 × 390 i 390 × 844, izbor specijala, promena posle aktiviranja, najava bloka i visokog hica i unos smera tokom oporavka. Preostaje provera na fizičkom telefonu i zasebnoj numeričkoj tastaturi.
+
+## 6.4
 
 Borci prenose težinu pri napadu, okreću kuk i oslonac pri šutu i postepeno podižu gard. Vrsta tehnike i visina projektila određuju reakciju, zvuk i varnice. Dodat je trzaj pri pariranju, kratak usporeni snimak posle jakog fizičkog pogotka i pad sa kolutom preko ramena i ustajanjem. Kamera prati razmak i ostavlja više mesta za pad. Domet, šteta, cene, komande i ključevi čuvanja profila ostali su isti.
 

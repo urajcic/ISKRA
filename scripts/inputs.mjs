@@ -116,3 +116,16 @@ for(const id of [0,1]){
  alias.keys.down('Digit2',50);alias.keys.clear();alias.keys.up('Digit2',1300);assert.ok(!alias.f.input)
 }
 console.log('WASD, tap/hold, S then D, 1230, numpad, legacy keys, repeat and reset passed.')
+for(const [code,variant] of [['KeyD','inQ'],['ArrowRight','inQ'],['KeyA','outQ'],['ArrowLeft','outQ']]){
+ const {f,keys}=keyboardTrial()
+ keys.down(code,0);keys.down('Digit1',70);keys.up('Digit1',95);keys.up(code,125)
+ assert.equal(f.input.variant,variant,code)
+}
+for(const index of [0,1,2]){
+ const {d,f}=setup(0)
+ for(const r of [0,.999]){
+  f.superIndex=index;d.rollSpecial(()=>r)
+  assert.equal(f.superIndex,(index+1+Math.floor(2*r))%3)
+ }
+}
+console.log('Overlapping direction and attack keys and non-repeating specials passed.')

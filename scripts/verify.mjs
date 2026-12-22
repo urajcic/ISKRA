@@ -58,7 +58,10 @@ for(let id=0;id<=1;id++){
  d.queue(0,'quick');simulate(d,.1);d.queue(0,id?'heavy':'quick');simulate(d,.65)
  assert.equal(d.f[0].hits,2,'early correct input continues the chain')
  simulate(d,.68);d.queue(0,'quick');simulate(d,.41)
- assert.ok(d.f[0].link);simulate(d,1.1);assert.equal(d.f[0].link,null)
+ assert.ok(d.f[0].link)
+ const left=d.f[0].link.life+Math.max(0,d.freeze)
+ simulate(d,left-.04);assert.ok(d.f[0].link)
+ simulate(d,.09);assert.equal(d.f[0].link,null)
  simulate(d,90);assert.equal(d.winner,0)
  const tie=trial(id,2);simulate(tie,91);assert.equal(tie.winner,-1)
 }

@@ -185,8 +185,35 @@ export class Duel{
   const f=this.f[i]
   if(i===0&&this.practice>=0&&this.practice!==10&&route!==(this.practice===11?0:this.practice)){this.lose(i,'POČNI ZADATIM POTEZOM');return}
   const next=pathway(f.id,route,true)[index]
-  const life=(directions.includes(next)?.87:.635)*(this.practice>=0?1.7:1)*(1+.02*f.p.stat[5])
+  const direction=directions.includes(next)
+  const seconds=i===0?(direction?1.2:.95):(direction?.87:.635)
+  const life=seconds*(this.practice>=0?1.7:1)*(1+.02*f.p.stat[5])
   f.link={route,index,next,life,max:life};f.streak=index;f.noticeTime=0
+ }
+ rollSpecial(random=Math.random){
+  const f=this.f[0]
+  f.superIndex=(f.superIndex+1+Math.floor(random()*2))%3
+  return f.superIndex
+ }
+ // Present only the opponent's committed move. Do not reveal AI plans or queued inputs.
+ warning(){
+  const rival=this.f[1],a=rival.attack
+  if(this.done||this.practiceWait)return null
+  if(rival.blocking)return {key:'block',label:'Blok',answer:'heavy',remaining:clamp(rival.latch/1.55)}
+  if(!a||a.resolved)return null
+  const key=a.key,shot=a.move.style==='shard',storm=a.move.style==='storm',dive=a.variant==='special'&&a.move.kind===1
+  const label=key==='heavy'?'Jaki':'Brzi'
+  let answer=key==='heavy'?'quick':'block'
+  let remaining=clamp(1-a.t/a.wind)
+  if(shot){
+   answer=a.move.height==='high'?'down':'up'
+   const travel=a.shot==null?Math.max(0,this.distance-1.63):Math.max(0,a.shot-this.f[0].x-.58)
+   const eta=Math.max(0,a.wind-a.t)+travel/(a.move.speed||11)
+   return {key,label:label+(answer==='up'?' · nizak':' · visok'),answer,wait:eta>.49,remaining:clamp(eta/(a.wind+Math.max(0,this.distance-1.63)/(a.move.speed||11)))}
+  }
+  if(storm){answer='out';remaining=a.delay>0?clamp(a.delay/.46):remaining}
+  if(dive)answer=''
+  return {key,label:storm?'Oluja':dive?'Let':label,answer,remaining}
  }
  spellName(i=0,index=this.f[i].spell){return spells[index].name[this.f[i].id]}
  superName(i=0,index=this.f[i].superIndex){return supers[index].name[this.f[i].id]}
@@ -214,7 +241,11 @@ export class Duel{
  }
  vertical(i,sign){
   const f=this.f[i]
-  if(this.done||f.stun>0||f.attack||f.input||f.ice>0||this.practiceWait||f.jump>0)return
+  if(!i&&f.attack?.resolved&&f.attack.t>=f.attack.wind+.10&&!f.input&&!f.jump)f.attack=null
+  if(this.done||f.stun>0||f.attack||f.input||f.ice>0||this.practiceWait||f.jump>0){
+   if(!i&&!this.done&&!this.practiceWait)this.notice(i,f.jump?'SAČEKAJ DOSKOK':'SAČEKAJ OPORAVAK')
+   return false
+  }
   this.lose(i);f.modifier=sign<0?'up':'down';f.modTime=this.practice>=0?1.1:.9;f.latch=0;f.blocking=false
   f.jump=sign<0?.69:0;f.crouch=sign>0?.59:0;f.noticeTime=0;this.emit('dash',i);return true
  }
@@ -264,7 +295,7 @@ export class Duel{
   }
   const last=this.taps,a=f.input||f.attack
   const opening=a?.key==='quick'&&!a.branch&&!a.fin&&a.variant!=='spell'&&(!a.link||a.link.index===1)
-  if(last&&last.f===f&&last.revision===f.revision&&at-last.at<=310&&opening){
+  if(last&&last.f===f&&last.revision===f.revision&&at-last.at<=390&&opening){
    last.at=at;last.count++
    // Vuk's normal 1,1,2 stays available until the third yellow tap.
    const next=this.pathAfter(f,a)
@@ -282,12 +313,21 @@ export class Duel{
   this.queue(0,key)
   if(!f.input&&!opening&&!f.link)this.taps=null
  }
- queue(i,key,charge=false){
+ queue(i,key,charge=false,replay=false){
   const f=this.f[i]
   if(this.done||this.practiceWait>0||!f.hp||!Object.hasOwn(beats,key))return
   if(this.f.some(x=>x.attack?.variant==='special'&&x.attack.t<x.attack.wind))return
   if(f.attack?.variant==='special'&&!f.attack.resolved)return
   if(f.stun>.115||f.ice>0){this.notice(i,'SAČEKAJ');return}
+  if(!i&&!replay&&f.link&&f.buffer.length&&!charge){
+   const seq=pathway(f.id,f.link.route,true)
+   if(f.buffer.length<2&&seq[f.link.index+f.buffer.length]===key)f.buffer.push(key)
+   else this.notice(0,'SAČEKAJ')
+   return
+  }
+  if(!i&&!charge&&f.latch&&!f.blocking&&f.buffer.length===1&&f.buffer[0]===arts[f.id][1].seq[1]&&key===arts[f.id][1].seq[2]){
+   f.buffer.push(key);return
+  }
   if(f.input||f.attack&&!f.attack.resolved){
    if(!i&&(charge||!this.bufferKey(f,key)))this.notice(i,'SAČEKAJ')
    return
@@ -307,28 +347,50 @@ export class Duel{
   f.follow=null
   f.input={key,charge:+charge,life:(link||branch)?.46:.23,link,variant,branch};f.modTime=0
  }
+ expectsDirection(sign){
+  const f=this.f[0],key=sign===f.dir?'in':'out'
+  const next=this.pathAfter(f,f.input||(!f.attack?.resolved&&f.attack))
+  if(next)return pathway(f.id,next.route,true)[next.index+f.buffer.length]===key
+  if(f.link)return f.link.next===key
+  if(f.latch&&!f.blocking)return pathway(f.id,1)[1]===key
+  const opener=arts[f.id][this.practice]?.seq[0]
+  return !!opener&&opener.startsWith(key)
+ }
  dash(i,sign){
   const f=this.f[i],key=sign===f.dir?'in':'out'
-  if(f.stun>0||f.ice>0||this.done||this.practiceWait>0)return false
+  if(f.stun>0||f.ice>0||this.done||this.practiceWait>0){
+   if(!i&&!this.done&&!this.practiceWait)this.notice(0,'SAČEKAJ OPORAVAK')
+   return false
+  }
   if(i===0&&this.cards&&key==='in'&&f.modifier==='down'&&f.modTime>0&&!f.attack&&!f.input){
    this.cast(i)
    return 'spell'
   }
   if(!i&&(f.input||f.attack&&!f.attack.resolved)&&this.bufferKey(f,key))return true
-  if(f.input)return false
+  if(f.input){if(!i)this.notice(0,'SAČEKAJ UDARAC');return false}
+  // A tap on Block and a swipe may arrive between the same two simulation frames.
+  if(!i&&f.latch&&!f.blocking&&!f.attack&&!f.buffer.length&&this.expectsDirection(sign)){
+   f.buffer.push(key);return true
+  }
   const follow=f.link?.next===key
-  if(!follow&&f.dashTime>0)return false
+  if(!follow&&f.dashTime>0){
+   if(!i&&!f.attack){
+    f.modifier=key;f.modTime=this.practice>=0?1.1:.9;f.noticeTime=0
+    return true
+   }
+   return false
+  }
   if(f.attack&&!f.attack.resolved){
-   if(f.attack.t>f.attack.wind*.46||f.attack.fin)return false
+   if(f.attack.t>f.attack.wind*.46||f.attack.fin){if(!i)this.notice(0,'SAČEKAJ UDARAC');return false}
    f.attack=null;this.lose(i,'VARKA')
   }
   if(follow){if(f.link.index===3&&f.link.life>=.43)f.ep=Math.min(10,f.ep+1)
    f.attack=null;this.open(i,f.link.route,f.link.index+1)}
   else{
-   if(f.attack&&f.attack.t<f.attack.wind+.1)return false
+   if(f.attack&&f.attack.t<f.attack.wind+.1){if(!i)this.notice(0,'SAČEKAJ OPORAVAK');return false}
    f.attack=null;if(f.link)this.lose(i,'PREKINUTA SERIJA')
   }
-  f.follow=null;f.input=null;f.modifier=key;f.modTime=this.practice>=0?1.1:.9;f.crouch=0
+  f.follow=null;f.input=null;f.modifier=key;f.modTime=this.practice>=0?1.1:.9;f.crouch=0;if(!follow&&f.notice!=='VARKA')f.noticeTime=0
   f.dash=sign*9;f.dashTime=.58;f.evade=(sign!==f.dir?.145+(f.id?.04:0):.105)+.004*f.p.stat[4]
   f.blocking=false;f.latch=0
   this.emit('dash',i);return true
@@ -343,14 +405,14 @@ export class Duel{
   const [you,cpu]=this.f,c=this.cmd[1]
   this.drillClock-=dt
   if(this.practice===10&&you.form<=0&&!you.input&&!you.attack)you.spark=100
-  if(this.practice===10&&this.spar&&this.drillClock<=0&&!cpu.attack&&!cpu.stun&&!cpu.ice){
+  if(this.practice===10&&this.spar&&this.spar!==4&&this.drillClock<=0&&!cpu.attack&&!cpu.stun&&!cpu.ice){
    const move=['','quick','heavy','heavy'][this.spar]
    cpu.deck[move]=0;cpu.modTime=0;cpu.link=cpu.follow=null;cpu.repeats=0
    if(this.spar===1&&this.distance>2.87){c.walk=-1;return}
    c.walk=0;this.queue(1,move);this.drillClock=3.5
   }
   const busy=you.link||you.input?.link||you.attack?.link
-  c.guard=this.practice===2&&!busy&&!cpu.stun
+  c.guard=this.practice===10?this.spar===4&&!cpu.stun:this.practice===2&&!busy&&!cpu.stun
   c.walk=this.practice!==10&&this.distance>2.64&&!busy?-1:0
   if(this.practice===1&&this.drillClock<=0&&!cpu.attack&&!busy&&!cpu.stun&&this.distance<2.78){
    this.queue(1,'quick');this.drillClock=1.7
@@ -455,11 +517,11 @@ export class Duel{
   if(f.follow&&((f.follow.life-=dt)<=0||f.follow.variant==='volley'&&!this.f[1-i].air||f.follow.variant==='shatter'&&!this.f[1-i].ice))f.follow=null
   if(f.link&&(f.link.life-=dt)<=0)this.lose(i,'PREKASNO')
   if(f.input&&(f.input.life-=dt)<0){this.lose(i);f.input=null}
-  if(f.buffer.length&&!f.input&&(!f.attack||f.attack.resolved)){
+  if(f.buffer.length&&!(f.latch&&!f.blocking&&!f.link)&&!f.input&&(!f.attack||f.attack.resolved)){
    const key=f.buffer.shift()
    if(f.link?.next!==key)f.buffer.length=0
    else if(directions.includes(key))this.dash(i,key==='in'?f.dir:-f.dir)
-   else {this.queue(i,key);if(!f.input)f.buffer.length=0}
+   else {this.queue(i,key,false,true);if(!f.input)f.buffer.length=0}
   }
   f.x+=f.vx*dt;f.vx*=Math.exp(-dt*10)
   if((f.input?.link||f.input?.branch)&&f.attack?.resolved&&f.attack.t>=f.attack.wind+.115)f.attack=null
@@ -623,7 +685,7 @@ export class Duel{
   if(g.hp>0&&!ultimate){
    if(g.air>.45&&this.distance<3.5&&!g.knock&&g.airMax===g.air)this.offer(f,'quick','volley','U VAZDUHU',g.air-.19)
    else if(g.ice>.4&&this.distance<3.15&&!ultimate)this.offer(f,'heavy','shatter','LOM LEDA',g.ice-.17)
-   else if(perfect||(!a?.link&&!a?.branch&&(style==='sweep'||style==='knee'||style==='cut'||reason==='interrupt')))this.offer(f,'heavy','lift','LANSIRAJ',.49)
+   else if(perfect||(!a?.link&&!a?.branch&&(style==='sweep'||style==='knee'||style==='cut'||reason==='interrupt')))this.offer(f,'heavy','lift','LANSIRAJ',i?.49:.72)
   }
   this.freeze=a?.variant==='special'?.27:special?.196:key==='heavy'?.096:counter?.106:.061
   // Keep regular quick chains snappy. Only committed physical impacts get a short accent.
