@@ -160,6 +160,9 @@ class Piece{
 }
 function joint(p,x=0,y=0,z=0){const g=new T.Group();p.add(g);g.position.set(x,y,z);return g}
 const smooth=t=>(t=clamp(t))*t*(3-2*t)
+// Remaining distance from the front of each striking surface to the opponent's centre.
+// Apply a short sliding step before contact, then recover without extending combat range.
+const plantDistance={knee:1.48,throw:1.57,elbow:1.67,ram:1.53,upper:1.78,kick:1.91,spin:1.91,sweep:2.07,cut:1.8}
 export class Warrior {
  constructor(scene,id){
   this.id=id;const wolf=!id
@@ -351,12 +354,15 @@ export class Warrior {
    this.limbs.push(pieces)
   }
  }
- pose(f,time,finish,won){
+ pose(f,time,finish,won,distance=1.92){
   const a=f.attack,wolf=!f.id,kind=a?.move.style,style=kind==='spin'||kind==='sweep'?'kick':kind
   const flight=Math.max(0,4*(f.jump/.69)*(1-f.jump/.69))
   const squat=Math.min(1,Math.max(0,Math.sin(PI*f.crouch/.59)*1.65))
-  const topple=f.knock?smooth(Math.min((.82-f.knock)*5.8,f.knock*7)):0
-  const onFloor=topple>0?(f.knock>.48?sample('recoil',2+19*clamp((.82-f.knock)/.34)):sample('rise',44*(1-f.knock/.48))):null
+  // Recoil hits the ground at frame 10. Roll over the near shoulder before the get-up.
+  const fallen=.82-f.knock,topple=f.knock?smooth(Math.min(fallen*7,f.knock*6)):0
+  const roll=topple*sin(PI*clamp((fallen-.28)/.29))**2
+  const onFloor=topple>0?(fallen<.28?sample('recoil',2+8*fallen/.28):
+   fallen<.4?sample('recoil',10+13*(fallen-.28)/.12):sample('rise',44*(1-f.knock/.42))):null
   const progress=a?clamp(a.t/a.wind):0,returning=a?smooth((a.t-a.wind)/a.move.back):0
   const casting=a?.variant==='special',dive=casting&&kind==='kick',storm=casting&&kind==='storm'
   const jumpPhase=dive?clamp((progress-.42)/.58):0,arc=4*jumpPhase*(1-jumpPhase)
@@ -366,19 +372,27 @@ export class Warrior {
   const coil=sin(PI*progress)
   const knee=style==='knee'?contact:0,kick=style==='kick'?contact:0
   const ram=style==='ram'?contact:0,raise=style==='upper'?contact:0
-  const leap=f.air>0?4*(f.air/f.airMax)*(1-f.air/f.airMax):0
-  this.root.position.y=.84*flight+f.airMax*.84*leap+.97*arc
+  const leap=f.knock?0:f.air>0?4*(f.air/f.airMax)*(1-f.air/f.airMax):0
+  const toss=f.knock&&f.air?sin(PI*clamp(fallen/.28)):0
+  this.root.position.y=.36*toss+.84*flight+f.airMax*.84*leap+.97*arc
   this.root.rotation.z=f.dir*(.18*leap-.055*flight+arc*(.23-.48*jumpPhase))
-  this.root.scale.x=f.dir;this.root.position.x=f.x
+  const range=plantDistance[kind]
+  const plant=range?clamp((a.contactDistance??distance)-range,0,.49)*smooth((progress-.26)/.7)*(1-smooth(returning)):0
+  this.root.scale.x=f.dir;this.root.position.x=f.x+f.dir*plant
   const breath=sin(4.75*time+f.id)*(f.ice>0?0:1),run=clamp(Math.abs(f.run)),step=f.stepPhase
   const stunned=f.stun>0,guard=f.blocking
-  const down=stunned?clamp(f.stun*4):0,ko=finish&&!won?smooth(finish*1.65):0,victory=won?smooth(finish*1.4):0
+  const brace=smooth(f.brace/.265),cover=smooth(f.guardBlend)*(a?1-smooth(progress*3):1)
+  const shock=clamp(1-f.impact/f.impactMax)
+  const snap=(.18+.82*smooth(shock*4.5))*(1-smooth((shock-.24)/.76))*(1-topple)
+  const headHit=f.region==='head'?snap:0,lowHit=f.region==='leg'?snap:0
+  const gut=f.region==='body'?snap:0
+  const down=stunned?clamp(f.stun*4)*(.26+.74*smooth(shock*4)):0,ko=finish&&!won?smooth(finish*1.65):0,victory=won?smooth(finish*1.4):0
   let hx=-.053+breath*.027,hy=.956+.021*breath-.056*run*Math.abs(cos(step)),tilt=-.103+.021*breath
   const stride=run>.01?sample('walk',((step/(2*PI)%1+1)%1)*38):null
   const tuck=flight?sample('jump',74*clamp(1-f.jump/.69)):null
-  const recoil=f.impact>0&&!topple?sample(f.reaction,(1-clamp(f.impact/.39))*(motion[f.reaction].length-1)):null
-  const hitBlend=clamp(f.impact*6)*(1-ko)
-  const idle=!a&&!stunned&&!guard&&!finish?(1-run)*(1-flight)*(1-squat):0
+  const recoil=f.impact>0&&!topple?sample(f.reaction,shock*(motion[f.reaction].length-1)):null
+  const hitBlend=clamp(f.impact*6)*(.25+.75*smooth(shock*4))*(1-ko)
+  const idle=!stunned&&!finish?(1-cover)*(1-run)*(1-flight)*(1-squat)*(a?1-smooth(progress*4)+smooth((returning-.6)/.4):1):0
   // A low boxing guard for Vuk and a longer, bladed lead for Gavran.
   hy+=idle*(wolf?-.047:.019)+.031*idle*sin(time*(wolf?5:7))
   hx+=idle*(wolf?.046:-.055)+idle*.049*sin(time*3.6)
@@ -435,7 +449,15 @@ export class Warrior {
    hx+=.31*contact;hy-=.17*coil;tilt-=.29*contact
   }
   if(f.lv>=40&&f.p.stance){hy-=.045;tilt-=.091}
-  if(guard){hy-=.093;tilt=-.19;hx-=.052}
+  // Hips start the strike before the hands or foot extend. Keep weight over the support boot.
+  const legMove=style==='kick'||style==='knee'
+  const thrust=style==='ram'||style==='upper'||style==='elbow'||style==='throw'
+  const drive=legMove||thrust||track?smooth((progress-.24)/.63)*(1-smooth(returning*1.21)):0
+  const pivot=legMove?drive:0
+  const shift=(heavy?.091:.046)*punch+.119*pivot+.142*drive*Number(thrust)-.062*coil*Number(legMove)
+  hx+=shift-.052*cover-.11*brace-.092*gut
+  hy-=.093*cover+.066*brace+.058*gut+.046*lowHit
+  tilt=mix(tilt,-.19,cover)+.17*brace+.12*headHit-.21*gut-.19*lowHit
   if(f.dashTime>.43){hy-=.111;tilt-=.225*Math.sign(f.dash*f.dir)}
   hx-=.157*down;hy-=down*(f.region==='leg'?.29:.088);tilt+=down*(f.region==='body'?-.29:.46)
   if(recoil){
@@ -446,6 +468,10 @@ export class Warrior {
    const [pelvis,neck]=onFloor
    hx=mix(hx,-.18,topple);hy=mix(hy,Math.max(.229,pelvis[1]*1.04),topple)
    tilt=mix(tilt,clamp(atan2(pelvis[0]-neck[0],neck[1]-pelvis[1]),-.36,1.61),topple)
+  }
+  if(roll){
+   // Tuck the chin, raise the hips and rock forward into a staggered stance.
+   hx-=.14*roll;hy+=.23*roll;tilt+=.36*roll
   }
   const fall=ko?sample('collapse',clamp(finish*54,0,62)):null
   if(fall){
@@ -464,9 +490,11 @@ export class Warrior {
   this.mat.uniforms.charge.value=f.charge|| (casting?clamp(coil+.4*contact):f.form?.42:victory*.54)
   this.mat.uniforms.flash.value=finish?0:clamp(f.flash*6+(f.form?.103+.075*sin(13*time):0))
   this.body.position.set(hx,hy,0);this.body.rotation.z=tilt
-  const yaw=idle*(wolf?.19:-.27)+victory*.9+mix(-.54,clamp(turn,-.98,.95),tracking)+raise*1.22+ram*.86+kick*.84-knee*.38+(style==='cut'?contact*1.24:0)
-  this.torso.rotation.y=yaw+(kind==='spin'?PI*2*smooth(progress):0)+(kind==='elbow'?contact*1.27:0)
-  this.head.rotation.set(.052+(f.dizzy?.13*sin(f.dizzy*14):0),-.311+sin(time*2)*.03,-tilt*.57+(guard?-.18:0)+down*(f.region==='head'?.52:.13)+ko*.78)
+  this.body.rotation.x=-.46*roll
+  const twist=(which?1:-1)*(.33*punch-.13*load)+.33*pivot-.18*brace+.21*headHit-.31*lowHit-.78*roll
+  const yaw=twist+(kind==='elbow'?contact*1.27:0)+idle*(wolf?.19:-.27)+victory*.9+mix(-.54,clamp(turn,-.98,.95),tracking)+raise*1.22+ram*.86+kick*.84-knee*.38+(style==='cut'?contact*1.24:0)
+  this.torso.rotation.y=yaw+(kind==='spin'?PI*2*smooth(progress):0)
+  this.head.rotation.set(.052+(f.dizzy?.13*sin(f.dizzy*14):0),-.311+sin(time*2)*.03+.32*headHit-.18*pivot,-tilt*.57-.18*cover+down*.11+.48*headHit-.23*gut-.62*roll+ko*.78)
   this.tail.forEach((p,j)=>{p.rotation.z=-(j===0?ko*1.34:0)+.12*sin(time*7-j*.9)+.056*cos(time*5-j*.73)+(j===0?.164-run*.31:-.053)})
   for(let j=0;j<2;j++){
    const s=j?1:-1,L=this.limbs[j]
@@ -475,8 +503,11 @@ export class Warrior {
    let footX=front*(.47+(wolf?0:.032)+.243*run*sin(step))+advance
    let footY=.107+run*.18*Math.max(0,front*cos(step))
    if(stride){
-    footX=mix(footX,front*.36+.62*(stride[leg+2][0]-stride[0][0]),.72*run)
-    footY=mix(footY,Math.max(.107,stride[leg+2][1]),run*.81)
+    // Move the planted foot backwards at travel speed for half a stride.
+    const phase=((step/(2*PI)+(j?.5:0))%1+1)%1
+    const swing=phase>=.5,cycle=swing?smooth(phase*2-1):1-phase*2
+    footX=mix(footX,front*.35+(cycle-.5)*PI/5.2,run)
+    footY=.107+(swing?sin(PI*(phase*2-1))*(.112+.19*Math.max(0,stride[leg+2][1]-.1)):0)*run
    }
    // The rear foot pivots with the hip, and the knee chambers before extension.
    if(j)footX+=punch*(heavy?.22:.09)+load*.06
@@ -493,7 +524,8 @@ export class Warrior {
     footX=mix(footX,hx+.348,knee);footY=mix(footY,hy-.127,knee)
     footX+=.089*ram
    }else{
-    footX+=.53*kick+.571*knee+.29*ram+.215*raise
+    footX+=.53*kick+.571*knee+.29*ram+.215*raise+.176*drive
+    footY+=.078*sin(PI*drive)
     footY+=.048*(kick+knee+raise)
    }
    if(pose&&(clipName==='knee'||clipName==='kick')){
@@ -508,27 +540,42 @@ export class Warrior {
     footX=mix(footX,hx+onFloor[leg+2][0]-onFloor[0][0],topple)
     footY=mix(footY,Math.max(.114,onFloor[leg+2][1]),topple)
    }
+   if(!j&&legMove){
+    const extend=smooth((progress-.64)/.36)*(1-smooth(returning*1.64))
+    if(style==='kick'){
+     footX=mix(footX,hx+1.035,extend)
+     footY=mix(footY,kind==='sweep'?.32:1.64,extend)
+    }
+   }
+   if(!j){footX-=.32*lowHit;footY+=.19*lowHit}
+   if(roll){
+    footX=mix(footX,hx+(j?.24:.03),roll)
+    footY=mix(footY,j?.62:1.05,roll)
+   }
    if(tuck){footY+=flight*(1-kick)*(tuck[leg+2][1]-.046);footX+=flight*(.18+tuck[leg+2][0])}
    footY+=leap*(j?.31:.16)+arc*(j?.46:.24)
    footX-=arc*(j?.44:.24)
    footX+=leap*(j?.17:.32)
-   const az=s*.167,bz=s*.24
-   const hipX=hx+front*(.091-.122*punch-.076*raise)
+   const az=s*.167,bz=s*.24+(j?0:.17*pivot)+.24*roll
+   const hipX=hx+front*(.091-.122*punch-.076*raise+.081*pivot)
    const span=hypot(footX-hipX,footY-hy)
    if(span>1.10&&!fall){footX=hipX+(footX-hipX)*1.10/span;footY=hy+(footY-hy)*1.10/span}
    let [kx,ky]=bend(hipX,hy,footX,footY,.545,.554,1)
-   if(j===0){kx=mix(kx,hx+.588,knee);ky=mix(ky,hy+.196,knee)}
+   if(j===0){kx=mix(kx,hx+.607,knee);ky=mix(ky,hy+.196,knee)}
    if(fall){kx=mix(kx,fall[leg+1][0]*1.1,ko);ky=mix(ky,fall[leg+1][1]*1.05+.064,ko)}
    link(L.thigh,hipX,hy,az,kx,ky,bz,.55)
    link(L.shin,kx,ky,bz,footX,footY,bz,.55)
-   L.boot.position.set(footX,footY,bz);L.boot.rotation.y=-.09-s*.181+(j?.7*punch+.96*kick:0)
+   L.boot.position.set(footX,footY,bz);L.boot.rotation.y=-.09-s*.181+(j?.7*punch+1.17*pivot:.38*pivot)
    L.boot.rotation.z=ko*1.18-(j?.172:.035)*punch+(j?0:.64*kick-.89*knee)
    const sx=hx+s*.342*sin(yaw)*cos(tilt)-.577*sin(tilt),sy=hy+.577*cos(tilt)+s*.342*sin(yaw)*sin(tilt),sz=s*.342*cos(yaw)
    let tx=j?.422:.879,ty=j?1.498:1.42,tz=s*.206
    tx+=breath*.043+sin(step)*run*.084*s;ty+=breath*.037-run*.072
    tx+=idle*(wolf?(j?-.065:-.21):(j?-.18:.17))
    ty+=idle*(wolf?(j?.2:.21):(j?-.29:.046))
-   if(guard){tx=j?.441:.539;ty=j?1.64:1.78;tz=s*.151}
+   if(cover){
+    tx=mix(tx,j?.441:.539,cover);ty=mix(ty,j?1.64:1.78,cover);tz=mix(tz,s*.151,cover)
+   }
+   tx-=.14*brace;ty+=.052*brace
    let pole=[sx+.037,sy-.51,sz+s*.226]
    if(track){
     const sh=track[arm],el=track[arm+1],hand=track[arm+3]
@@ -579,9 +626,6 @@ export class Warrior {
    if(kind==='throw'){
     tx=mix(tx,.97+sin(progress*PI)*.26,contact);ty=mix(ty,1.25+(j?.18:-.05)+.4*coil,contact)
    }
-   if(kind==='elbow'&&j){
-    tx=mix(tx,.63,contact);ty=mix(ty,1.51,contact);pole=[sx+.81,sy+.12,sz-.14]
-   }
    if(pose&&!guard){
     const mirror=clipName==='upper'||clipName==='kick'||clipName==='knee'
     const k=mirror?(j?3:7):arm
@@ -599,6 +643,15 @@ export class Warrior {
      tz=mix(tz,0,release)
     }
    }
+   // Follow the elbow through the plate, then retract the forearm.
+   if(style==='upper'&&j){
+    const finishPunch=smooth((progress-.66)/.34)*(1-smooth(returning*1.66))
+    tx=mix(tx,1.48,finishPunch);ty=mix(ty,1.82,finishPunch);tz=mix(tz,0,finishPunch)
+   }
+   if(kind==='elbow'&&j){
+    tx=mix(tx,sx+.29,contact);ty=mix(ty,sy+.23,contact);tz=mix(tz,sz-.29,contact)
+    pole=[sx+.8,sy-.36,sz+.12]
+   }
    tx-=down*.65;ty-=down*.266+(f.dizzy?.29*smooth(f.dizzy*5):0)
    if(f.lv>=40&&f.p.stance&&!a&&!guard){tx+=j?-.12:.17;ty+=j?.26:-.25}
    if(recoil||onFloor){
@@ -607,6 +660,10 @@ export class Warrior {
     ty=mix(ty,Math.max(.14,track[arm+3][1]),influence)
     tz=mix(tz,track[arm+3][2],influence)
    }
+   if(roll){
+    tx=mix(tx,hx+(j?-.45:.12),roll);ty=mix(ty,j?.16:.83,roll);tz+=.23*roll
+   }
+   if(onFloor)ty=Math.max(.16,ty)
    if(fall){
     const armEnd=fall[arm+3]
     tx=mix(tx,armEnd[0]*1.08,ko);ty=mix(ty,armEnd[1]+.14,ko);tz=mix(tz,armEnd[2],ko)

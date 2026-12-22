@@ -36,7 +36,29 @@ export function play(k,arg){
    ping(325,53,.38,.68);hiss(3300,300,.41,.65);break
   case 'special':ping(140,890,.46,.35,'sawtooth');hiss(330,5000,.49,.82);ping(75,27,.66,1.1);break
   case 'attack':hiss(550,3200,arg==='heavy'?.39:.22,.59);break
-  case 'hit':ping(207,39,.26,1.3);ping(93,33,.34,1.06,'triangle');hiss(3300,104,.22,1.67);break
+  case 'hit':{
+   const hard=arg.key==='heavy'||arg.special
+   const high=arg.region==='head',low=arg.region==='leg'
+   // A short transient on the helmet, a deeper thud on the chest and a scrape on the greave.
+   ping(high?265:low?124:162,hard?34:51,hard?.32:.18,hard?1.03:.78)
+   hiss(high?5300:low?2150:1270,145,high?.105:.19,hard?1.25:.91)
+   if(hard)ping(105,38,.36,.72,'triangle',.012)
+   if(high||arg.reason==='break'){
+    ping(1185,865,.108,.18,'triangle')
+    ping(2083,1914,.16,.087,'sine',.016)
+   }
+   if(low)hiss(360,1800,.095,.36)
+   break
+  }
+  case 'floor':
+   ping(98,31,.33,.94);hiss(430,92,.28,1.16)
+   ping(679,425,.14,.17,'triangle',.04);ping(913,672,.12,.12,'triangle',.086);break
+  case 'fire':
+   hiss(150,1240,arg?.55:.35,1.08);ping(127,42,.35,.82,'triangle');hiss(2700,385,.38,.56);break
+  case 'ice':
+   hiss(4900,1400,arg?.51:.28,.78)
+   for(const [i,hz] of [1240,1860,2810].entries())ping(hz,hz*.91,.23,.16,'sine',i*.033)
+   ping(220,60,.26,.46);break
   case 'dash':hiss(1600,540,.24,.56);break
   case 'parry':case 'block':ping(930,559,.34,.42,'triangle');ping(1670,1180,.28,.4);hiss(4500,1400,.21,.53);break
   case 'end':for(const [i,hz] of (arg===0?[293,370,440,587,880]:[293,261,220,147]).entries())ping(hz,hz,.78,.48,'triangle',i*.114)

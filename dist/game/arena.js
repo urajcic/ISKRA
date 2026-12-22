@@ -72,7 +72,7 @@ export class Arena{
   this.cam.updateProjectionMatrix()
  }
  start(duel){
-  this.d=duel;this.mid=0;this.H=0;this.shake=0;this.white=0;this.inks=[];this.captions=[];this.shards=[];this.ambient=0;this.finish=0
+  this.d=duel;this.mid=0;this.H=0;this.shake=0;this.white=0;this.inks=[];this.captions=[];this.shards=[];this.ambient=0;this.finish=0;this.kickback=0
   this.blast=null;this.cine=0;this.dust=[];this.trails=[[],[]];this.punch=0;this.spot=0
  }
  point(x,y,z=0){
@@ -82,10 +82,20 @@ export class Arena{
   if(type==='end'){this.shake=.115;this.white=.32;return}
   const f=this.d.f[i],g=this.d.f[1-i],h=f.h
   if(type==='release'&&f.attack?.variant==='special'){this.shake=.17;this.white=.17}
+  if(type==='floor'){
+   this.dustAt(f.x-f.dir*.42,-f.dir);this.shake=Math.max(this.shake,.072)
+   return
+  }
   if(type==='burn'){this.label(f.x,.98,'−'+arg,'#ff833b',.36);return}
   if(type==='hit'||type==='clash'){
    const hit=type==='hit',hard=hit&&(arg.key!=='quick'||arg.special),target=hit?g:f
-   const x=hit?target.x+target.dir*.32:(f.x+g.x)/2,y=arg?.style==='sweep'?.42:arg?.style==='cut'?.94:arg?.style==='knee'?1.19:arg?.style==='upper'?1.845:1.49+random()*.22
+   // Parry sparks belong to the raised guard. Ranged clashes can be far from centre.
+   const shield=arg?.guard?g:arg?.key==='block'?f:null
+   const air=g.air?.84*g.airMax*4*(g.air/g.airMax)*(1-g.air/g.airMax):0
+   const x=shield?shield.x+shield.dir*.49:hit?g.x+g.dir*(arg.region==='leg'?.48:.34):f.attack?.shot??(f.x+g.x)/2
+   const y=shield?1.64:!hit?1.52:air+(arg.style==='shard'?(arg.height==='high'?1.78:.64):
+    arg.style==='cut'?.86:arg.region==='leg'?.38:arg.region==='head'?1.76:1.22)
+   this.kickback=f.dir*(hard?.102:.044)
    this.shake=hard?.115:hit?.066:.034;this.white=hard?.126:.044
    const col=!hit||arg.key==='block'?'#95f6ff':h.light
    this.inks.push({x,y,t:0,col,hard})
@@ -123,18 +133,27 @@ export class Arena{
   this.shake*=Math.exp(-dt*16);this.white*=Math.exp(-dt*21);this.cine=Math.max(0,this.cine-dt)
   const mid=(p.x+b.x)/2
   this.mid=mix(this.mid,mid,Math.min(1,dt*8));this.mid=clamp(this.mid,mid-.38,mid+.38)
-  const liftExtra=Math.max(p.jump,b.jump,p.air,b.air)*.84
+  const liftExtra=Math.max(p.jump,b.jump,p.knock?0:p.air,b.knock?0:b.air)*.84
+  const close=clamp((4.9-dist)/3)
+  const framing=close*close*(3-2*close)
+  this.kickback*=Math.exp(-dt*9)
   const caster=d.f.find(f=>f.attack?.variant==='special'&&!f.attack.resolved)
   if(caster)this.cine=Math.max(this.cine,.85*clamp(caster.attack.t*2))
-  const target=Math.max((tall?5.7:5.45)+liftExtra,(dist+(tall?2.35:3.25))*h/w)*(1-.08*Math.min(1,finish)-(tall?.045:.13)*this.cine)
+  const target=Math.max((tall?5.7:5.45)-(tall?.19:.64)*framing+liftExtra,(dist+(tall?2.35:3.25))*h/w)*(1-.08*Math.min(1,finish)-(tall?.045:.13)*this.cine)
   this.H=this.H?Math.max(mix(this.H,target,Math.min(1,dt*8)),target*.94):target
   // Close on the caster, then restore the full lane before the shot becomes live.
   const progress=caster?clamp(caster.attack.t/caster.attack.wind):0
   const cinematic=caster?.attack.move.kind
   this.spot=Math.sin(PI*clamp(progress/(cinematic===1?.73:1)))**2
   this.punch*=Math.exp(-dt*7)
-  const visible=mix(this.H*(1-this.punch*(tall?.46:1)),Math.max(3.68,2.67*h/w),this.spot)
-  const focus=caster?mix(this.mid,caster.x+.37*caster.dir,this.spot):this.mid
+  // Maintain side margins on a fast retreat, even during an impact zoom.
+  const spread=Math.max(p.knock,b.knock)
+  const margin=2.45+1.48*clamp(Math.min(spread*5,(.82-spread)*6))
+  const safe=Math.max((dist+margin)*h/w,4.34+liftExtra*.68)
+  const visible=mix(Math.max(safe,this.H*(1-this.punch*(tall?.46:1))),Math.max(3.68,2.67*h/w),this.spot)
+  const slack=Math.max(0,(visible*w/h-dist-margin)/2)
+  const centre=mid+clamp(this.mid+this.kickback-mid,-slack,slack)
+  const focus=caster?mix(centre,caster.x+.37*caster.dir,this.spot):centre
   const z=visible/2/Math.tan(PI*37/360),lift=mix(visible*(tall?.136:.225),1.2,this.spot),cy=lift+visible*(.17-.29*this.spot)
   this.u=h/visible
   cam.position.set(focus+(caster?.dir||0)*this.spot*z*(cinematic===2?-.31:.23)+this.shake*(random()-.5),cy+this.shake*(random()-.5),z)
@@ -142,7 +161,7 @@ export class Arena{
   this.sky.style.transform='translateX('+(-this.mid*.36)+'%)'
   for(let i=0;i<2;i++){
    const f=d.f[i]
-   this.models[f.id].pose(f,time,finish,d.winner===i||d.winner===-1)
+   this.models[f.id].pose(f,time,finish,d.winner===i||d.winner===-1,dist)
   }
   this.platform(time)
   this.renderer.render(this.scene,cam)
@@ -192,7 +211,7 @@ export class Arena{
   }
   g.restore()
   for(const f of this.d.f){
-   const [x,y]=this.point(f.x,0,0)
+   const [x,y]=this.point(this.models[f.id].root.position.x,0,0)
    g.save();g.translate(x,y);g.scale(1,.19)
    glow(g,0,0,u*1.22,'#0a0a20');g.fillStyle='#0c0b2299';g.beginPath();g.ellipse(0,0,u*.914,u*.56,0,0,2*PI);g.fill()
    g.restore()
@@ -246,9 +265,9 @@ export class Arena{
   const pts=this.trails[i],a=f.attack,g=this.fx,u=this.u
   for(const p of pts)p.age+=dt
   while(pts.length&&pts[0].age>.145)pts.shift()
-  if(a&&a.move.style!=='shard'&&a.t/a.wind>.42&&a.t<=a.wind+.12){
+  if(a&&!['shard','storm'].includes(a.move.style)&&a.t/a.wind>.42&&a.t<=a.wind+.12){
    const m=this.models[f.id],kind=a.move.style,leg=['kick','spin','sweep','knee'].includes(kind)
-   const end=leg?m.limbs[0].boot:m.limbs[kind==='upper'||a.key==='heavy'?1:f.chain%2].hand
+   const end=kind==='knee'?m.limbs[0].shin:kind==='elbow'?m.limbs[1].fore:leg?m.limbs[0].boot:m.limbs[kind==='upper'||a.key==='heavy'?1:f.chain%2].hand
    const p=end.getWorldPosition(vector)
    if(pts.length&&pts[0].a!==a)pts.length=0
    pts.push({x:p.x,y:p.y,z:p.z,age:0,a})

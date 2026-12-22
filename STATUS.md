@@ -1,4 +1,10 @@
-# ISKRA · 6.3
+# ISKRA · 6.4
+
+Borci prenose težinu pri napadu, okreću kuk i oslonac pri šutu i postepeno podižu gard. Vrsta tehnike i visina projektila određuju reakciju, zvuk i varnice. Dodat je trzaj pri pariranju, kratak usporeni snimak posle jakog fizičkog pogotka i pad sa kolutom preko ramena i ustajanjem. Kamera prati razmak i ostavlja više mesta za pad. Domet, šteta, cene, komande i ključevi čuvanja profila ostali su isti.
+
+U pregledaču je proveren slobodan trening sa Vukom i Lavom. Novi test impact.mjs pokriva reakcije oba heroja, oslonac, blok, pad, ustajanje i kadar pri odbacivanju na tri veličine ekrana. U po 120 simulacija na srednjoj težini pobedili su nasumični unos 0 puta, ponavljanje brzog 2 puta i strategija koja čita stanje borbe 106 puta. Medijane trajanja na satu arene iznose 46,5 s, 57,1 s i 45,7 s. Ostaju provere na fizičkom telefonu i numeričkoj tastaturi.
+
+## 6.3
 
 Po tri magije i specijala za oba heroja. Nove komande su tri brza dodira na žuto i punjenje talasa držanjem Bloka. Savet za kombo prati unos. Puni pogodak serije omamljuje rivala. U pravilima i na pauzi može da se uključi mešanje položaja karata.
 

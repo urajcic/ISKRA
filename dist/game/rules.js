@@ -51,7 +51,7 @@ const followThrough=[
 function fighter(id,dir,p=profile()){
  const base=heroes[id],h={...base,hp:Math.round(base.hp*(1+.015*p.stat[0])),speed:base.speed*(1+.02*p.stat[4])}
  return {id,h,dir,p,lv:levelOf(p),ep:10,spark:0,dizzy:0,wave:0,spell:0,superIndex:0,perfect:0,form:0,decoy:0,slow:0,knock:0,wake:0,jump:0,crouch:0,modifier:'',modTime:0,used:Array(10).fill(0),guardExhaust:false,region:'body',airMax:.64,
-  follow:null,impact:0,reaction:"chest",deck:{quick:0,heavy:0,block:0},guardKind:0,x:-2.4*dir,hp:h.hp,attack:null,stun:0,vx:0,blocking:false,guardTime:0,latch:0,
+  follow:null,brace:0,guardBlend:0,impactMax:.39,impact:0,reaction:"chest",deck:{quick:0,heavy:0,block:0},guardKind:0,x:-2.4*dir,hp:h.hp,attack:null,stun:0,vx:0,blocking:false,guardTime:0,latch:0,
   run:0,walk:0,stepPhase:0,flash:0,combo:0,maxCombo:0,hits:0,chain:0,streak:0,burst:0,
   chainTime:0,buffer:[],input:null,charge:0,revision:0,landing:0,dash:0,dashTime:0,evade:0,damage:0,parries:0,lock:0,air:0,ice:0,scorch:0,burnClock:0,specials:0,noticeTime:0,notice:'',link:null,repeats:0,lastTime:0}
 }
@@ -86,6 +86,16 @@ const supers=[
  {name:['Vučji grom','Pad gavrana'],style:'kick',wind:1.18,power:39,push:1.3},
  {name:['Kiša meteora','Ledena oluja'],style:'storm',wind:1.42,power:50,push:.65}
 ]
+// Use the technique and projectile lane, not the button colour, for contact.
+function impactRegion(move,key){
+ if(move?.style==='shard'&&move.height)return move.height==='low'?'leg':'head'
+ switch(move?.style){
+  case 'sweep':case 'cut':return 'leg'
+  case 'kick':case 'spin':case 'upper':case 'cross':return 'head'
+  case 'knee':case 'ram':case 'elbow':case 'throw':case 'storm':return 'body'
+  default:return key==='quick'?'head':'body'
+ }
+}
 const command=()=>({walk:0,guard:false})
 export class Duel{
  constructor(id=0,level=1,emit=()=>{},random=Math.random,build=profile()){
@@ -424,6 +434,8 @@ export class Duel{
  act(i,dt){
   const f=this.f[i],c=this.cmd[i],s=f.p.stat
   if(f.jump>0&&f.jump<=dt)f.landing=.24
+  // The roll and the floor impact share one simulation clock, even in slow motion.
+  if(f.knock>.54&&f.knock-dt<=.54)this.emit('floor',i)
   if(f.knock>0&&f.knock<=dt){f.wake=.33;f.evade=.18}
   if(!c.guard&&f.latch===0)f.guardExhaust=false
   if(this.practice>=0)f.ep=10
@@ -431,7 +443,7 @@ export class Duel{
    const regen=f.attack?.5:Math.abs(c.walk)>.1||f.dashTime>0?1.5:2
    f.ep=Math.min(10,f.ep+dt*regen*(1+s[8]*.02)*(f.form?1.4:1))
   }
-  for(const k of ['impact','dizzy','stun','chainTime','flash','evade','dashTime','latch','burst','lock','noticeTime','air','ice','jump','landing','crouch','modTime','knock','wake','form','slow','decoy'])f[k]=Math.max(0,f[k]-dt)
+  for(const k of ['brace','impact','dizzy','stun','chainTime','flash','evade','dashTime','latch','burst','lock','noticeTime','air','ice','jump','landing','crouch','modTime','knock','wake','form','slow','decoy'])f[k]=Math.max(0,f[k]-dt)
   if(f.scorch>0){
    f.burnClock-=dt
    if(f.burnClock<=0){
@@ -518,6 +530,7 @@ export class Duel{
    if(f.ep===0){guard=false;f.guardExhaust=true;f.latch=0;this.notice(i,'GARD JE PAO')}
   }
   f.wave=!i&&this.cards&&guard&&c.guard?Math.min(1,f.wave+dt/1.2):0
+  f.guardBlend=clamp(f.guardBlend+dt*(guard?13:-9))
   f.guardTime=guard?f.guardTime+dt:0;f.blocking=guard
   let walk=0
   if(f.attack){
@@ -545,8 +558,8 @@ export class Duel{
   const f=this.f[i],g=this.f[1-i],counter=key==='block'
   const a=counter?null:f.attack,m=a?.move,style=m?.style
   const special=!!a?.fin
-  if(counter){f.parries++;f.latch=0;f.repeats=0}
-  else {a.resolved=true;a.t=Math.max(a.t,a.wind)}
+  if(counter){f.brace=.265;f.guardBlend=1;f.parries++;f.latch=0;f.repeats=0}
+  else {a.contactDistance=this.distance;a.resolved=true;a.t=Math.max(a.t,a.wind)}
   f.combo=a?.link||a?.branch?f.combo+1:1
   f.maxCombo=Math.max(f.combo,f.maxCombo)
   const wall=style==='ram'&&4.9-g.x*f.dir<1.6
@@ -573,8 +586,9 @@ export class Duel{
   if(f.combo>3)dmg*=Math.max(.44,1-(f.combo-3)*.115)
   const points=Math.min(g.hp,Math.max(1,Math.round(dmg*(1-.01*g.p.stat[3]))))
   for(const x of [f,g])if(!x.form&&!(ultimate&&x===f))x.spark=Math.min(100,x.spark+(x===f?points*.99+(perfect?12:0)+(special?6:0)+(wall&&!x.id?8:0):points*.86)*(1+.05*x.p.talent[4]))
-  g.region=style==='sweep'||style==='cut'?'leg':key==='quick'||style==='upper'?'head':'body'
-  g.reaction=reason==='break'?'broken':g.region==='head'?'head':'chest';g.impact=key==='heavy'?.39:.29
+  g.region=impactRegion(m,key)
+  g.guardBlend=g.brace=0
+  g.reaction=reason==='break'?'broken':g.region==='head'?'head':'chest';g.impact=g.impactMax=key==='heavy'?.39:.29
   g.jump=g.crouch=g.modTime=0
   if(a?.variant==='shatter')g.ice=0
   g.wave=g.charge=0;g.revision++;g.hp-=points;g.flash=.11;f.hits++;f.damage+=points
@@ -612,7 +626,10 @@ export class Duel{
    else if(perfect||(!a?.link&&!a?.branch&&(style==='sweep'||style==='knee'||style==='cut'||reason==='interrupt')))this.offer(f,'heavy','lift','LANSIRAJ',.49)
   }
   this.freeze=a?.variant==='special'?.27:special?.196:key==='heavy'?.096:counter?.106:.061
-  this.emit('hit',i,{points,key,reason,stagger,kind:m?.kind,perfect,special,style,wall,variant:a?.variant,name:m?.name,combo:f.combo})
+  // Keep regular quick chains snappy. Only committed physical impacts get a short accent.
+  if(this.cards&&!special&&key==='heavy'&&style!=='shard'&&g.hp>0)
+   this.slowMo=Math.max(this.slowMo,reason==='break'||a.variant==='charge'?.15:.085)
+  this.emit('hit',i,{points,key,region:g.region,height:m?.height,reason,stagger,kind:m?.kind,perfect,special,style,wall,variant:a?.variant,name:m?.name,combo:f.combo})
   if(this.practice>=0&&((special&&this.practice<10)||this.practice===11&&a?.link?.index===8||!f.hp||!g.hp))this.practiceWait=2.1
  }
  strike(i){
@@ -625,7 +642,7 @@ export class Duel{
   if(evade){g.ep=Math.min(10,g.ep+g.p.talent[2]*.5);g.decoy=0;this.notice(1-i,'IZMAK')}
   if(this.distance>a.move.reach||evade){a.duration+=.21;this.miss(i,a);this.emit('miss',i,a.key);return}
   if(shot&&g.blocking&&a.key==='quick'){
-   this.miss(i,a);this.emit('clash',i);this.freeze=.06;return
+   g.brace=.265;this.miss(i,a);this.emit('clash',i,{guard:true});this.freeze=.06;return
   }
   if(a.variant==='special'){this.land(i,a.key,'hit');return}
   if(shot&&r?.move.style==='shard'&&r.shot!=null&&!r.resolved&&a.variant!=='ultimate'&&r.variant!=='special'){
@@ -636,7 +653,7 @@ export class Duel{
   if(defense===a.key){
    // Equally committed attacks clash without trading life. A late mirror loses on timing.
    if(r.wind-r.t>.11){this.land(i,a.key,'hit');return}
-   for(const side of this.f){side.attack=null;side.vx=-side.dir*4;side.lock=.215;side.input=null}
+   for(const side of this.f){side.brace=.19;side.attack=null;side.vx=-side.dir*4;side.lock=.215;side.input=null}
    this.lose(0);this.lose(1);this.emit('clash',i);this.freeze=.075;return
   }
   const win=beats[a.key]===defense?i:1-i

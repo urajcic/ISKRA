@@ -16,7 +16,13 @@ U meniju **Moj heroj → Špil** vidiš 12 karata svog heroja, njihove cene i ef
 - Kada primaš udarce, za 50% Iskre možeš prekinuti seriju. Na 100% dodirni Specijal ili pritisni Q za Solarni prasak ili Ledenu kometu. Slobodni trening automatski vraća Iskru.
 - CPU prati kategorije poslednjih osam poteza u jednom meču. Na višim težinama češće odgovara na navike, ali može i da pogreši.
 
-## Kontrole u verziji 6.3
+## 6.4 · Pokret i pogodak
+
+Priđi u slobodnom treningu i isprobaj Šut, Direkt, Metlu i Koleno sa Vukom. Prati oslonac na zadnjoj nozi i reakciju na pogodak. Drži Jaki pa pusti za punjeni udarac laktom. Brojem 6 obori rivala sa distance. Kad te protivnik obori, zadrži Blok tokom ustajanja.
+
+Kamera prati razmak i širi kadar pri padu. Jak fizički pogodak u duelu ili slobodnom treningu nakratko usporava vreme. Promašaj ne usporava borbu. Odvojeni zvuci prate kacigu, trup, noge, pad na pod, vatru i led.
+
+## Kontrole od verzije 6.3
 
 Na telefonu dodirni naziv magije iznad komande za kretanje da promeniš njen tip. Bacaš je sa ↓ pa →. Specijal menjaš kružnom strelicom pored imena, a na 100% dodirni ime za aktivaciju. Izbor se pamti posebno za svakog heroja u tom pregledaču.
 
@@ -90,3 +96,5 @@ Iskra se puni razmenom pogodaka i pariranjem. Polovinu merača možeš potrošit
 Komande i punjenje proverava `node scripts/inputs.mjs`.
 
 Magije, specijale, rafal, talase i numeričku tastaturu proverava `node scripts/arsenal.mjs`.
+
+Pokreni i `node scripts/impact.mjs` za proveru reakcija, pada, garda, kamere i usporavanja.

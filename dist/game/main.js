@@ -98,7 +98,11 @@ function event(type,i,arg){
   el.onanimationend=()=>el.hidden=true
   sfx('special')
  }
- if(type==='hit'&&arg.reason==='counter')sfx('parry')
+ if(type==='release'&&battle.f[i].attack?.variant!=='special'){
+  sfx(battle.f[i].id?'ice':'fire',battle.f[i].attack?.move.wave)
+  return
+ }
+ if(type==='hit'&&arg.reason==='counter'){sfx('parry');return}
  if(type==='clash')sfx('block')
  if(type==='end'){
   earn=reward(profiles[hero],battle);if(earn)persist()
@@ -206,6 +210,7 @@ const guide=[
  ['bolt','Specijali · 7 / 8 / 9','7 šalje projektil, 8 je leteći udarac, 9 priziva oluju. Izaberi kružnom strelicom i aktiviraj na 100% dodirom naziva ili tasterom 0. Broj 7–9 odmah aktivira pun specijal.'],
  ['punch','Omamljivanje','Prati žuti korak. Pogodi celom serijom da omamiš rivala na 0,94 s. Možeš nastaviti i kad promašiš, ali gubiš omamljivanje.'],
  ['move','Jedan prst','Svaka strelica je jedno prevlačenje. Za ↑ pa Jaki prvo prevuci nagore, pusti i dodirni Jaki. Kombo možeš da uneseš i kada promašiš.'],
+ ['smash','Težina udarca','Jak fizički pogodak nakratko usporava borbu. Posle pada zadrži Blok da podigneš gard čim ustaneš.'],
  ['bolt','Čitaj pogodak','Kad se pojavi tirkizna komanda, dodirni je za 2 EP. Metla otvara lansiranje, zatim Brzi udara u vazduhu. Jaki lomi led. Savršena odbrana usporava vreme.'],
  ['move','Izbegni magiju','Preskoči niski plamen, čučni ispod visokog koplja. U slobodnom treningu dodirni Rival da menjaš napad.'],
  ['kickIcon','Tri karte','Posle upotrebe menja se jedna karta. Iznad nje vidiš sledeći potez i njegovu cenu. Pogledaj svih 12 u Moj heroj → Špil. Vođene vežbe koriste fiksne komande.'],
