@@ -1,5 +1,7 @@
 # ISKRA · 6.5
 
+U GitHub repozitorijum je dodata arhiva `assets/animations/movement/UAL1.zip`. Oba FBX fajla su posle raspakivanja upoređena sa originalima. Povezivanje sa pokretima boraca ostaje za sledeću izmenu.
+
 Rivalov potez ima najavu preko ekrana, boju, simbol, odbrojavanje i predlog odbrane. Hitac, Let i Oluja imaju zasebnu dugmad. Nasumičan sledeći specijal može da se isključi nezavisno od mešanja karata.
 
 Produženo je vreme za unos kombinacija. Prikaz pokazuje trenutnu i narednu komandu. Popravljeni su unos smera neposredno pre udarca i registracija drugog palca. Za rafal su dozvoljeni razmaci do 390 ms.

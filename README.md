@@ -91,6 +91,10 @@ Sedam dodatnih tehnika otključava se na nivoima 3, 5, 8, 12, 16, 25 i 30. Rang 
 
 Iskra se puni razmenom pogodaka i pariranjem. Polovinu merača možeš potrošiti na oslobađanje tokom protivničke serije. Od nivoa 20 možeš izabrati formu na 12 sekundi, od 50 završni napad. Na nivou 40 u profilu je dostupan drugi stav koji pojačava specijale na račun običnih napada.
 
+## Izvorne animacije kretanja
+
+[UAL1.zip](assets/animations/movement/UAL1.zip) sadrži originalne fajlove `UAL1_Standard.fbx` i `UAL1_Standard_RM.fbx`. Svaki ima 43 animaciona zapisa, uključujući čučanj, trčanje, skok, doskok i reakcije na pogodak. Raspakuj arhivu lokalno za pregled u 3D editoru. Igra ove fajlove još ne učitava.
+
 ## Razvoj
 
 - `dist/game/rules.js` vodi duel u koracima od 1/120 s, a `dist/game/progress.js` računa nivoe i nagrade.
